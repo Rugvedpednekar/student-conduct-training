@@ -5,7 +5,7 @@
   <header class="dashboard-hero">
     <div class="dashboard-hero-main">
       <h1 class="dashboard-title">Edit {{ page_label }} guidance</h1>
-      <p class="dashboard-description">Edited sections appear under Staff Guidance on the live page, alongside its built-in material.</p>
+      <p class="dashboard-description">Publishing makes this section visible to signed-in staff on the portal page. Review the text before publishing.</p>
     </div>
   </header>
 
@@ -26,7 +26,7 @@
       <input id="{{ section.section_key }}-title" name="title" value="{{ section.title }}" maxlength="255" required>
       <label for="{{ section.section_key }}-body">Staff Guidance</label>
       <textarea id="{{ section.section_key }}-body" name="body" rows="5" maxlength="10000" required>{{ section.body }}</textarea>
-      <button class="portal-primary" type="submit">Save Section</button>
+      <button class="portal-primary" type="submit">Publish Guidance</button>
     </form>
   {% endfor %}
 </section>

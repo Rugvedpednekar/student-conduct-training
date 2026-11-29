@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import enforce_csrf, get_csrf_token
 from app.content_defaults import PAGES
-from app.content_service import EDITABLE_PAGES, get_page_content
+from app.content_service import EDITABLE_PAGES, STAFF_GUIDANCE_PUBLISHED, get_page_content
 from app.database import get_db
 from app.dependencies import require_role
 from app.models import EditableContent, User
@@ -83,8 +83,12 @@ def admin_update_section(
     if not title or not body:
         return JSONResponse(status_code=422, content={"detail": "Enter a title and guidance before saving."})
 
+    metadata = content.metadata_json
+    if not isinstance(metadata, dict):
+        metadata = {"legacy_metadata": metadata} if metadata is not None else {}
     content.title = title
     content.body = body
+    content.metadata_json = {**metadata, STAFF_GUIDANCE_PUBLISHED: True}
     db.commit()
 
     return RedirectResponse(url=f"/admin/content/{page_name}?saved={section_key}#{section_key}", status_code=303)

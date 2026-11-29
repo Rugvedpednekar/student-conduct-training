@@ -33,12 +33,13 @@ def get_page_content(db: Session, page_name: str) -> list[EditableContent]:
 EDITABLE_PAGES = {slug: page for slug, page in PAGES.items() if slug not in {"escalation", "quick-reference"}}
 
 
+STAFF_GUIDANCE_PUBLISHED = "staff_guidance_published"
+
+
 def get_published_guidance(db: Session, page_name: str) -> list[EditableContent]:
-    defaults = {
-        section["section_key"]: (section["title"], section["body"])
-        for section in EDITABLE_PAGES.get(page_name, {}).get("sections", [])
-    }
+    if page_name not in EDITABLE_PAGES:
+        return []
     return [
         section for section in get_page_content(db, page_name)
-        if defaults.get(section.section_key) != (section.title, section.body)
+        if isinstance(section.metadata_json, dict) and section.metadata_json.get(STAFF_GUIDANCE_PUBLISHED) is True
     ]

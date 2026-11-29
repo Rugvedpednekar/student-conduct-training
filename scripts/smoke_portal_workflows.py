@@ -11,6 +11,7 @@ from unittest.mock import patch
 import httpx
 from fastapi.testclient import TestClient
 from openpyxl import Workbook, load_workbook
+from sqlalchemy import select
 
 
 def csrf_token(html: str) -> str:
@@ -33,7 +34,9 @@ def sign_in(client: TestClient, username: str) -> None:
 
 
 def verify() -> None:
+    from app.database import SessionLocal
     from app.main import app
+    from app.models import EditableContent
     from app.services.training import MODULE_KEYS, QUIZZES
 
     first, second = MODULE_KEYS[:2]
@@ -69,7 +72,19 @@ def verify() -> None:
 
         editor = "/admin/content/case-handling"
         case_path = "/case-handling"
-        assert "Staff Guidance" not in staff.get(case_path).text
+        with SessionLocal() as db:
+            legacy = db.scalar(select(EditableContent).where(
+                EditableContent.page_name == "case-handling",
+                EditableContent.section_key == "overview",
+            ))
+            legacy_id = legacy.id
+            legacy.body = "Previously saved private draft"
+            legacy.metadata_json = {"existing_setting": True}
+            db.commit()
+        assert "Previously saved private draft" in admin.get(editor).text
+        staff_page = staff.get(case_path).text
+        assert "Previously saved private draft" not in staff_page
+        assert "Staff Guidance" not in staff_page
         update = {"title": "Review Test <Note>", "body": "Synthetic guidance", "csrf_token": token}
         assert admin.get(editor).status_code == 200
         assert staff.post(f"{editor}/overview", data=update, follow_redirects=False).status_code == 303
@@ -79,6 +94,11 @@ def verify() -> None:
         published = staff.get(case_path).text
         assert "Staff Guidance" in published
         assert "Review Test &lt;Note&gt;" in published and "Synthetic guidance" in published
+        with SessionLocal() as db:
+            assert db.get(EditableContent, legacy_id).metadata_json == {
+                "existing_setting": True,
+                "staff_guidance_published": True,
+            }
         assert admin.get("/admin/content/escalation").status_code == 404
 
         verify_gemini_chat(staff)
