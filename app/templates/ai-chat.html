@@ -560,18 +560,35 @@
         flex: 1;
       }
     }
-  </style>
 
-  <section class="dashboard-hero">
-    <div class="dashboard-hero-main">
-      <h1 class="dashboard-title">
-        AI <span>Chat</span>
-      </h1>
-      <p class="dashboard-description">
-        Get general guidance on the Student Conduct process from the public Student Handbook.
-      </p>
-    </div>
-  </section>
+    /* Compact conversation-first layout, with independently scrolling messages. */
+    .ai-chat-page .ai-chat-shell { height: min(78vh, 820px); min-height: 420px; }
+    .ai-chat-page .chat-body { overflow-y: auto; overscroll-behavior: contain; }
+    .ai-chat-page .chat-messages { flex: 0 0 auto; overflow: visible; max-height: none; }
+    .ai-chat-page .chat-bubble { max-width: 100%; }
+    .ai-chat-page .chat-composer { flex-shrink: 0; }
+    .ai-chat-page .chat-empty-prompt { font: inherit; font-size: .85rem; min-height: 44px; }
+    .ai-chat-page .chat-footer-text a { text-decoration: underline; }
+    @media(max-width:768px) {
+      .ai-chat-page .ai-chat-shell { height: max(320px, calc(100dvh - 160px - env(safe-area-inset-bottom))); min-height: 0; }
+      .ai-chat-page .ai-chat-header { padding: .65rem .8rem; }
+      .ai-chat-page .ai-chat-icon { width: 36px; height: 36px; font-size: .9rem; border-radius: 10px; }
+      .ai-chat-page .ai-chat-title h2 { font-size: 1rem; }
+      .ai-chat-page .ai-chat-title p { font-size: .74rem; line-height: 1.35; }
+      .ai-chat-page .chat-empty-state { border: 0; background: transparent; padding: .5rem; }
+      .ai-chat-page .chat-empty-state h3 { font-size: 1.15rem; }
+      .ai-chat-page .chat-empty-state p { font-size: .85rem; }
+      .ai-chat-page .chat-empty-prompts { gap: .45rem; }
+      .ai-chat-page .chat-composer { padding: .55rem .7rem; }
+      .ai-chat-page .chat-composer-label { font-size: .75rem; margin-bottom: .2rem; }
+      .ai-chat-page .chat-input-shell { padding: .4rem; border-radius: 14px; gap: .35rem; }
+      .ai-chat-page .chat-input { min-height: 42px; max-height: 90px; }
+      .ai-chat-page .chat-btn { padding: .5rem .7rem; border-radius: 10px; }
+      .ai-chat-page .chat-footer-text { font-size: .7rem; margin-top: .35rem; }
+      .ai-chat-page .chat-bubble { font-size: .9rem; line-height: 1.5; }
+    }
+    [data-theme="dark"] .ai-chat-page .chat-input { background: transparent; color: var(--text); }
+  </style>
 
   <section class="ai-chat-layout">
     <aside class="ai-side-panel">
@@ -597,9 +614,9 @@
         <div class="ai-chat-title-wrap">
           <div class="ai-chat-icon">AI</div>
           <div class="ai-chat-title">
-            <h2>Student Conduct Knowledge Assistant</h2>
+            <h2>Conduct Assistant</h2>
             <p>
-              General answers draw on the 2025–26 handbook. Use the current handbook to confirm policies and deadlines.
+              General handbook guidance · 2025–26 edition
             </p>
           </div>
         </div>
@@ -607,30 +624,35 @@
 
       <div class="chat-body">
         <div id="chat-empty" class="chat-empty-state">
-          <h3>Start with a question</h3>
+          <h3>How can I help?</h3>
           <p>
-            Ask about a hearing, an appeal, sanctions, or conduct expectations. For Maxient or the case resolution form, the assistant can point you to the staff guide.
+            Ask about appeals, hearings, sanctions or conduct expectations. Please do not include student names, IDs or case details.
           </p>
+          <div class="chat-empty-prompts">
+            {% for question in example_questions %}
+              <button class="chat-empty-prompt" type="button">{{ question }}</button>
+            {% endfor %}
+          </div>
         </div>
 
-        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite"></div>
         <div id="chat-error" class="notice notice-danger chat-error" role="alert" hidden></div>
       </div>
 
       <form id="chat-form" class="chat-composer">
-        <label class="chat-composer-label" for="chat-input">Your question</label>
+        <label class="chat-composer-label" for="chat-input">Message</label>
         <div class="chat-input-shell">
           <textarea
             id="chat-input"
             class="chat-input"
             rows="1"
             maxlength="4000"
-            placeholder="Ask a general handbook question…"
+            placeholder="Ask a handbook question…"
             required
           ></textarea>
 
           <div class="chat-composer-actions">
-            <button class="chat-btn chat-btn-secondary" id="clear-chat-btn" type="button">Clear</button>
+            <button class="chat-btn chat-btn-secondary" id="clear-chat-btn" type="button">New chat</button>
             <button class="chat-btn chat-btn-primary" id="send-chat-btn" type="submit">Send</button>
           </div>
         </div>
@@ -679,7 +701,8 @@
     }
 
     function scrollToBottom() {
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      const body = messagesEl.closest('.chat-body');
+      body.scrollTop = body.scrollHeight;
     }
 
     function createMessageRow(role, content, sources = []) {
@@ -814,7 +837,7 @@
         showError(error.message || 'Unable to get a response right now.');
       } finally {
         setLoading(false);
-        input.focus();
+        if (!window.matchMedia('(pointer: coarse)').matches) input.focus();
         autoResizeTextarea();
       }
     }
@@ -831,7 +854,7 @@
     input.addEventListener('input', autoResizeTextarea);
 
     input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' && !event.shiftKey) {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
         event.preventDefault();
         form.requestSubmit();
       }
@@ -847,12 +870,12 @@
       input.focus();
     });
 
-    chipsContainer.addEventListener('click', (event) => {
-      const chip = event.target.closest('.ai-chip');
+    document.querySelector('.ai-chat-layout').addEventListener('click', (event) => {
+      const chip = event.target.closest('.ai-chip, .chat-empty-prompt');
       if (!chip) return;
       input.value = chip.textContent.trim();
       autoResizeTextarea();
-      input.focus();
+      if (!sendBtn.disabled) form.requestSubmit();
     });
 
 

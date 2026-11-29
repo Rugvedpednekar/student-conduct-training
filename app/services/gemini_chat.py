@@ -1,4 +1,5 @@
 import re
+import logging
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -73,7 +74,7 @@ def _get_handbook_excerpt(topic: HandbookTopic) -> str:
     return handbook[start:end].strip()
 
 
-def answer_handbook_question(message: str) -> tuple[str, list[str]]:
+def _answer_with_gemini(message: str) -> tuple[str, list[str]]:
     # Route internal workflow questions locally. Gemini receives only known public topics and excerpts.
     if re.search(r"\b(maxient|overdue sanctions?)\b", message, re.IGNORECASE):
         return "Use the Overdue Sanctions guide for Maxient exports, report processing, and staff follow-up.", ["Overdue Sanctions"]
@@ -118,6 +119,7 @@ def answer_handbook_question(message: str) -> tuple[str, list[str]]:
     if response.status_code in {400, 401, 403, 404}:
         raise HTTPException(status_code=503, detail="Gemini rejected the request. Ask the portal administrator to check the key and model.")
     if not response.is_success:
+        logging.getLogger(__name__).warning('Gemini upstream HTTP %s', response.status_code)
         raise HTTPException(status_code=502, detail="Gemini is temporarily unavailable. Try again shortly.")
 
     try:
@@ -134,3 +136,32 @@ def answer_handbook_question(message: str) -> tuple[str, list[str]]:
         raise HTTPException(status_code=502, detail="Gemini did not return a complete answer. Try again or use the handbook.")
 
     return answer, [HANDBOOK_SOURCE]
+
+
+# Reviewed summaries of the bundled 2025–26 public handbook, not generated answers.
+_LOCAL_SUMMARIES = (
+    "Only the respondent may appeal a hearing resolution. Submit the appeal electronically through the self-service portal to the Dean of Students or designee within five calendar days of receiving the resolution notification. The grounds are a material procedural error that would substantially change the outcome, or previously unknown evidence that would substantially change it (the latter is unavailable if the student did not attend the scheduled hearing). The appeal is reviewed for timeliness and grounds; the written decision may uphold, reverse, or modify the resolution and is final.",
+    "Check your University email for the written complaint and hearing notice. The notice identifies the alleged violations, hearing officer, time and location. Generally it is delivered at least two business days before the hearing unless the notice period is waived. Students can respond to allegations and present relevant information. An eligible full-time University faculty or staff advisor may accompany them, subject to handbook restrictions. A hearing may proceed in a student's absence.",
+    "Sanctions may be imposed individually or together when a student is found responsible for a conduct violation. Examples include disciplinary warning, probation, restitution, loss of privileges, suspension and expulsion. The severity depends on the violation and related circumstances. Missing a sanction deadline may result in more severe sanctions. Staff should consult the handbook and the actual resolution for applicable requirements.",
+    "Students are responsible for knowing and following University policies, exercising reasonable judgment, and respecting the welfare and rights of others. The conduct process generally provides notice of the complaint, an opportunity to review it, and an opportunity to respond before a decision."
+)
+
+
+def answer_handbook_question(message: str) -> tuple[str, list[str]]:
+    try:
+        return _answer_with_gemini(message)
+    except HTTPException as exc:
+        if exc.status_code not in {429, 502, 503, 504}:
+            raise
+        topic = next((item for item in TOPICS if item.question.casefold() == message.strip().casefold()), None)
+        if topic is None:
+            topic = next((item for item in TOPICS if re.search(rf"\b(?:{item.keywords})\b", message, re.IGNORECASE)), None)
+        if topic is None:
+            raise
+        logging.getLogger(__name__).warning("Using local handbook summary after provider error %s", exc.status_code)
+        return (
+            "Handbook summary (offline fallback; Gemini is unavailable):\n\n"
+            + _LOCAL_SUMMARIES[TOPICS.index(topic)]
+            + "\n\nThis is based on the 2025–26 handbook. Confirm current policies and deadlines using the official handbook link.",
+            [HANDBOOK_SOURCE],
+        )
