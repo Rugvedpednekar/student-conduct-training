@@ -132,3 +132,131 @@
   align-items: center;
   flex-wrap: wrap;
 }
+
+.portal-primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  background: #264b72;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.portal-primary:hover {
+  background: #183552;
+  color: #fff;
+}
+
+.login-form .portal-primary {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+:where(a, button, input, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #2065a2;
+  outline-offset: 3px;
+}
+
+.portal-skip {
+  position: fixed;
+  inset: 0 auto auto 1rem;
+  z-index: 50;
+  padding: 0.65rem 1rem;
+  background: #fff;
+  color: #183552;
+  transform: translateY(-150%);
+}
+
+.portal-skip:focus {
+  transform: translateY(0.5rem);
+}
+
+.sidebar {
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.brand-card strong {
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.portal-nav-heading {
+  margin: 0.9rem 0 0.25rem 0.85rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.portal-task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.portal-task,
+.guidance-form {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.portal-task progress {
+  width: min(100%, 18rem);
+  accent-color: #264b72;
+}
+
+.portal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.guidance-form input:not([type="hidden"]),
+.guidance-form textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.portal-confirmation,
+.portal-guidance {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.portal-confirmation {
+  background: #e6f5ee;
+  color: #18543b;
+  border-radius: 0.7rem;
+}
+
+.portal-guidance article {
+  margin-top: 0.75rem;
+}
+
+.portal-guidance p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1060px) {
+  .sidebar:not(.open) {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 680px) {
+  .portal-task-grid {
+    grid-template-columns: 1fr;
+  }
+}

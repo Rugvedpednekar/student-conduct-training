@@ -251,9 +251,6 @@ def process_overdue_sanctions_workbook(content: bytes, *, date_from: date, date_
         records.append(mapped)
         detail_ws.append([mapped[header] for header in output_headers])
 
-    if not records:
-        raise OverdueSanctionsError("No matching rows were found for the selected date range.")
-
     for cell in detail_ws[1]:
         cell.fill = HEADER_FILL
         cell.font = HEADER_FONT

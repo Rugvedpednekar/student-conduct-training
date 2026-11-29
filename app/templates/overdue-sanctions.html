@@ -484,33 +484,102 @@
         grid-template-columns: 1fr;
       }
     }
+    .overdue-empty {
+      padding: 1rem;
+    }
   </style>
 
   <section class="dashboard-hero">
     <div class="dashboard-hero-main">
-      <div class="dashboard-breadcrumb">Admin Portal › Sanctions › Overdue Sanctions</div>
       <h1 class="dashboard-title">Overdue <span>Sanctions</span></h1>
       <p class="dashboard-description">
-        Use this page to pull the overdue sanctions report from Maxient, export it to Excel, upload it into the tool below,
+        Use this page to pull the overdue sanctions report from Maxient, export it to Excel, upload it into the report tool,
         review the cleaned output, email students who need follow-up, and save the updated file in the GA shared drive.
       </p>
     </div>
 
-    <aside class="dashboard-progress-card">
-      <div class="dashboard-progress-top">
-        <span>Workflow Snapshot</span>
-        <strong>Analytics → Excel → Upload → Preview → Download</strong>
-      </div>
-      <div class="progress">
-        <span style="width:100%;"></span>
-      </div>
-      <p>
-        Keep the original Maxient export unchanged. This tool creates a separate cleaned workbook for follow-up.
-      </p>
-    </aside>
+
   </section>
 
-  <section class="overdue-grid">
+  <section class="overdue-tool-shell" id="process-report" aria-labelledby="report-title">
+    <div class="overdue-tool-head">
+      <div class="overdue-tool-title">
+        <h2 id="report-title">Process Overdue Sanctions Report</h2>
+        <p>
+          Upload the Maxient export and choose a deadline range. Preview the matching rows, then download the cleaned Excel file.
+        </p>
+      </div>
+      <a class="overdue-btn overdue-btn-light" href="#export-instructions">Maxient Export Instructions</a>
+    </div>
+
+    <div class="overdue-tool-body">
+      <form id="overdue-form" enctype="multipart/form-data">
+        <div class="overdue-form-grid">
+          <div class="overdue-field">
+            <label for="report-file">1. Upload Maxient .xlsx report</label>
+            <input id="report-file" name="file" class="overdue-file" type="file" accept=".xlsx" required />
+          </div>
+
+          <div class="overdue-field">
+            <label for="date-from">From</label>
+            <input id="date-from" name="date_from" class="overdue-input" type="date" required />
+          </div>
+
+          <div class="overdue-field">
+            <label for="date-to">To</label>
+            <input id="date-to" name="date_to" class="overdue-input" type="date" required />
+          </div>
+        </div>
+
+        <div class="overdue-actions">
+          <button id="process-btn" type="submit" class="overdue-btn overdue-btn-primary">2. Process and Preview</button>
+        </div>
+
+        <div id="tool-status" class="overdue-status info" role="status" aria-live="polite"></div>
+      </form>
+
+      <section id="results-section" class="overdue-results">
+        <div class="overdue-summary-grid">
+          <div class="overdue-summary-card">
+            <span>Matching Rows</span>
+            <strong id="summary-count">0</strong>
+          </div>
+          <div class="overdue-summary-card">
+            <span>Date Range</span>
+            <strong id="summary-range">—</strong>
+          </div>
+          <div class="overdue-summary-card">
+            <span>Preview Rows</span>
+            <strong id="summary-preview-count">0</strong>
+          </div>
+        </div>
+
+        <div class="overdue-preview-shell">
+          <div class="overdue-preview-head">
+            <div>
+              <h3>Report Preview</h3>
+              <p>Review the first rows of the cleaned output before downloading the Excel file.</p>
+            </div>
+          </div>
+
+          <p id="report-empty" class="overdue-empty" hidden>No rows match the submitted date range.</p>
+          <div id="report-table" class="overdue-preview-wrap" tabindex="0" role="region" aria-label="Scrollable report preview">
+            <table class="overdue-table" aria-label="Matching Maxient report rows">
+              <thead>
+                <tr id="preview-head-row"></tr>
+              </thead>
+              <tbody id="preview-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="overdue-actions">
+          <a id="download-link" class="overdue-btn overdue-btn-primary" download>3. Download Cleaned Excel</a>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="overdue-grid" id="export-instructions" aria-label="Maxient export instructions">
     <article class="overdue-panel">
       <div class="overdue-badge">Overdue Sanctions Tool</div>
 
@@ -570,9 +639,9 @@
         </div>
       </div>
 
-      <h3 style="margin-top:1.2rem;">Step 3: Upload the Excel below</h3>
+      <h3 style="margin-top:1.2rem;">Step 3: Upload the Excel</h3>
       <ul class="overdue-review-list">
-        <li>Upload the Excel file downloaded from Maxient into the tool below.</li>
+        <li>Upload the Excel file downloaded from Maxient into the report tool.</li>
         <li>Select the correct <strong>From</strong> and <strong>To</strong> dates for the overdue review period.</li>
         <li>Process the file and review the cleaned preview carefully before downloading.</li>
       </ul>
@@ -618,7 +687,7 @@ If you are unable to locate your letter, have difficulty completing your sanctio
           <li><strong>Reported Date</strong> chosen as date reference</li>
           <li><strong>Student Conduct</strong> selected for Case Type and Limit results to</li>
           <li>Sorted by <strong>Next Deadline</strong> before export</li>
-          <li>Excel downloaded and uploaded below</li>
+          <li>Excel downloaded and uploaded to the report tool</li>
         </ul>
       </div>
 
@@ -637,81 +706,6 @@ If you are unable to locate your letter, have difficulty completing your sanctio
       </div>
     </aside>
   </section>
-
-  <section class="overdue-tool-shell">
-    <div class="overdue-tool-head">
-      <div class="overdue-tool-title">
-        <h2>Process Overdue Sanctions Report</h2>
-        <p>
-          Upload the Maxient export, select the date range, preview the cleaned rows, and download the updated Excel file.
-        </p>
-      </div>
-      <div class="overdue-tool-status-pill">Ready</div>
-    </div>
-
-    <div class="overdue-tool-body">
-      <form id="overdue-form" enctype="multipart/form-data">
-        <div class="overdue-form-grid">
-          <div class="overdue-field">
-            <label for="report-file">Upload Maxient .xlsx report</label>
-            <input id="report-file" name="file" class="overdue-file" type="file" accept=".xlsx" required />
-          </div>
-
-          <div class="overdue-field">
-            <label for="date-from">From</label>
-            <input id="date-from" name="date_from" class="overdue-input" type="date" required />
-          </div>
-
-          <div class="overdue-field">
-            <label for="date-to">To</label>
-            <input id="date-to" name="date_to" class="overdue-input" type="date" required />
-          </div>
-        </div>
-
-        <div class="overdue-actions">
-          <button id="process-btn" type="submit" class="overdue-btn overdue-btn-primary">Process File</button>
-          <a id="download-link" class="overdue-btn overdue-btn-light" style="display:none;" download>Download Cleaned Excel</a>
-        </div>
-
-        <div id="tool-status" class="overdue-status info" role="status" aria-live="polite"></div>
-      </form>
-
-      <section id="results-section" class="overdue-results">
-        <div class="overdue-summary-grid">
-          <div class="overdue-summary-card">
-            <span>Processed Rows</span>
-            <strong id="summary-count">0</strong>
-          </div>
-          <div class="overdue-summary-card">
-            <span>Date Range</span>
-            <strong id="summary-range">—</strong>
-          </div>
-          <div class="overdue-summary-card">
-            <span>Preview Rows</span>
-            <strong id="summary-preview-count">0</strong>
-          </div>
-        </div>
-
-        <div class="overdue-preview-shell">
-          <div class="overdue-preview-head">
-            <div>
-              <h3>Preview</h3>
-              <p>Review the first rows of the cleaned output before downloading the Excel file.</p>
-            </div>
-          </div>
-
-          <div class="overdue-preview-wrap">
-            <table class="overdue-table">
-              <thead>
-                <tr id="preview-head-row"></tr>
-              </thead>
-              <tbody id="preview-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </div>
-  </section>
 </section>
 
 <script>
@@ -725,6 +719,8 @@ If you are unable to locate your letter, have difficulty completing your sanctio
     const downloadLink = document.getElementById("download-link");
 
     const resultsSection = document.getElementById("results-section");
+    const previewTable = document.getElementById("report-table");
+    const emptyMessage = document.getElementById("report-empty");
     const summaryCount = document.getElementById("summary-count");
     const summaryRange = document.getElementById("summary-range");
     const summaryPreviewCount = document.getElementById("summary-preview-count");
@@ -743,7 +739,6 @@ If you are unable to locate your letter, have difficulty completing your sanctio
       summaryCount.textContent = "0";
       summaryRange.textContent = "—";
       summaryPreviewCount.textContent = "0";
-      downloadLink.style.display = "none";
       downloadLink.removeAttribute("href");
     }
 
@@ -753,6 +748,7 @@ If you are unable to locate your letter, have difficulty completing your sanctio
 
       columns.forEach((column) => {
         const th = document.createElement("th");
+        th.scope = "col";
         th.textContent = column;
         previewHeadRow.appendChild(th);
       });
@@ -772,24 +768,29 @@ If you are unable to locate your letter, have difficulty completing your sanctio
         previewBody.appendChild(tr);
       });
 
+      previewTable.hidden = rows.length === 0;
+      emptyMessage.hidden = rows.length > 0;
       resultsSection.classList.add("show");
     }
 
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (processBtn.disabled) return;
       clearPreview();
+      const dateFrom = fromInput.value;
+      const dateTo = toInput.value;
 
       if (!fileInput.files || !fileInput.files.length) {
         setStatus("Please choose a .xlsx file before processing.", "error");
         return;
       }
 
-      if (!fromInput.value || !toInput.value) {
+      if (!dateFrom || !dateTo) {
         setStatus("Please select both From and To dates.", "error");
         return;
       }
 
-      if (fromInput.value > toInput.value) {
+      if (dateFrom > dateTo) {
         setStatus("The From date cannot be later than the To date.", "error");
         return;
       }
@@ -801,19 +802,23 @@ If you are unable to locate your letter, have difficulty completing your sanctio
       try {
         const formData = new FormData();
         formData.append("file", fileInput.files[0]);
-        formData.append("date_from", fromInput.value);
-        formData.append("date_to", toInput.value);
+        formData.append("date_from", dateFrom);
+        formData.append("date_to", dateTo);
 
         const response = await fetch("/api/overdue-sanctions/process", {
           method: "POST",
           body: formData,
         });
 
+        if (response.redirected) {
+          setStatus("Your session has expired. Sign in again before processing the report.", "error");
+          return;
+        }
         if (!response.ok) {
           let message = "The file could not be processed.";
           try {
             const payload = await response.json();
-            if (payload && payload.detail) {
+            if (payload && typeof payload.detail === "string") {
               message = payload.detail;
             }
           } catch (_) {
@@ -830,22 +835,26 @@ If you are unable to locate your letter, have difficulty completing your sanctio
           return;
         }
 
-        summaryCount.textContent = String(payload.total_rows ?? 0);
-        summaryRange.textContent = `${fromInput.value} to ${toInput.value}`;
-        summaryPreviewCount.textContent = String((payload.preview_rows || []).length);
+        const matchingRows = payload.total_rows ?? 0;
+        const previewRows = payload.preview_rows || [];
+        summaryCount.textContent = String(matchingRows);
+        summaryRange.textContent = `${dateFrom} to ${dateTo}`;
+        summaryPreviewCount.textContent = String(previewRows.length);
 
-        renderPreview(payload.preview_columns || [], payload.preview_rows || []);
+        renderPreview(payload.preview_columns || [], previewRows);
 
         downloadLink.href = payload.download_url;
         downloadLink.download = payload.download_filename || "overdue-sanctions-cleaned.xlsx";
-        downloadLink.style.display = "inline-flex";
 
-        setStatus("Processing complete. Review the preview and download the cleaned workbook.", "success");
+        setStatus(matchingRows
+          ? `Found ${matchingRows} matching rows. Review the preview before downloading.`
+          : "No rows match the submitted date range. You can download an empty workbook or select a new range.",
+        "success");
       } catch (error) {
         setStatus("Unexpected error while processing file. Please try again.", "error");
       } finally {
         processBtn.disabled = false;
-        processBtn.textContent = "Process File";
+        processBtn.textContent = "2. Process and Preview";
       }
     });
   })();

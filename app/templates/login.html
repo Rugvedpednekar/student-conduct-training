@@ -16,14 +16,14 @@
   <link rel="stylesheet" href="/static/css/portal.css" />
 </head>
 <body class="login-body">
-  <section class="login-card">
+  <main class="login-card">
     <div style="margin-bottom: 1.2rem;">
       <h1 style="margin-bottom:.35rem;">GA Training Portal</h1>
       <p>Sign in to access Student Conduct training modules and internal office guidance.</p>
     </div>
 
     {% if error %}
-      <p class="error" style="margin-bottom:1rem;">{{ error }}</p>
+      <p role="alert" class="error" style="margin-bottom:1rem;">{{ error }}</p>
     {% endif %}
 
     <form method="post" action="/login" class="login-form">
@@ -48,7 +48,7 @@
         required
       />
 
-      <button type="submit" class="btn-light">Sign In</button>
+      <button type="submit" class="portal-primary">Sign In</button>
     </form>
 
     <div style="margin-top:1.2rem; padding-top:1rem; border-top:1px solid #dde5ef;">
@@ -56,6 +56,6 @@
         This portal is for internal Student Conduct training use only. Please use your assigned credentials.
       </p>
     </div>
-  </section>
+  </main>
 </body>
 </html>

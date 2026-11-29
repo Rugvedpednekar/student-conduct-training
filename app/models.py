@@ -41,3 +41,10 @@ class EditableContent(Base):
     body: Mapped[str] = mapped_column(Text)
     metadata_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now)
+
+
+class TrainingCompletion(Base):
+    __tablename__ = "training_completions"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    module_key: Mapped[str] = mapped_column(String(50), primary_key=True)

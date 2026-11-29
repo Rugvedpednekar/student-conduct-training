@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,9 +12,8 @@ class Settings(BaseSettings):
     initial_admin_password: str = ""
     initial_user_username: str = ""
     initial_user_password: str = ""
-    nova_api_key: str = ""
-    nova_base_url: str = "https://api.nova.amazon.com/v1"
-    nova_model: str = "amazon.nova-lite-v1:0"
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-flash-latest"
     handbook_path: str = "app/data/student_handbook.txt"
     training_content_path: str = "app/templates"
 

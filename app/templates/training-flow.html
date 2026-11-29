@@ -358,7 +358,13 @@
     margin-bottom: 1.25rem;
   }
 
-  .quiz-question p {
+  .quiz-question {
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .quiz-question legend {
     font-size: 1rem;
     font-weight: 700;
     color: #1e2d3d;
@@ -451,7 +457,7 @@
     <aside class="dashboard-progress-card">
       <div class="dashboard-progress-top">
         <span>Overall Progress</span>
-        <strong id="progress-text">0 / 9</strong>
+        <strong id="progress-text">0 / {{ modules|length }}</strong>
       </div>
       <div class="progress">
         <span id="progress-bar-fill" style="width:0%;"></span>
@@ -465,7 +471,7 @@
   <div class="course-toolbar">
     <div class="course-progress-pill">
       <span>Structured Course Path</span>
-      <span id="progress-text-inline">0 / 9 Complete</span>
+      <span id="progress-text-inline">0 / {{ modules|length }} Complete</span>
     </div>
 
     <a
@@ -479,6 +485,7 @@
   </div>
 
   <div id="view-timeline" class="course-view active">
+    <h2>Training Roadmap</h2>
     <div class="course-timeline" id="timeline-container"></div>
   </div>
 
@@ -509,30 +516,32 @@
       </p>
 
       <div id="quiz-container"></div>
+      <p id="quiz-status" role="alert"></p>
 
       <div class="quiz-actions">
-        <button type="button" class="course-back" onclick="showCourseView('reading')">← Review Documentation</button>
-        <button type="button" class="btn btn-primary" onclick="submitCourseQuiz()">Submit Answers</button>
+        <button type="button" id="review-before-submit" class="course-back" onclick="showCourseView('reading')">← Review Documentation</button>
+        <button type="button" id="submit-quiz" class="btn btn-primary" onclick="submitCourseQuiz()">Submit Answers</button>
       </div>
     </div>
   </div>
 
   <div id="view-result" class="course-view">
-    <div id="result-success" class="result-panel" style="display:none;">
+    <div id="result-success" class="result-panel" hidden>
       <div class="result-icon pass">✓</div>
       <h2 style="margin-bottom:.5rem;">Module Passed</h2>
       <p style="margin-bottom:1.25rem;">
-        You scored <strong id="score-pass"></strong>% and unlocked the next phase.
+        You scored <strong id="score-pass"></strong>%. Your completion was saved.
       </p>
       <button type="button" class="btn btn-primary" onclick="returnToCourseTimeline()">Return to Roadmap</button>
     </div>
 
-    <div id="result-fail" class="result-panel" style="display:none;">
+    <div id="result-fail" class="result-panel" hidden>
       <div class="result-icon fail">✗</div>
       <h2 style="margin-bottom:.5rem;">Module Not Passed</h2>
       <p style="margin-bottom:1.25rem;">
         You scored <strong id="score-fail" style="color:#c0392b;"></strong>%. Review the material and try again.
       </p>
+      <p id="quiz-feedback"></p>
       <button type="button" class="btn btn-primary" onclick="showCourseView('reading')">Review &amp; Retake Quiz</button>
     </div>
   </div>
@@ -542,7 +551,6 @@
   const courseModules = [
     {
       key: "orientation",
-      title: "Orientation",
       short: "Welcome to Student Conduct and Conflict Resolution, your role, and first-day expectations.",
       meta: "Phase 01 • Welcome and office orientation",
       body: `
@@ -587,32 +595,9 @@
           <div class="check-item"><div>Good documentation and careful follow-up are essential to office operations.</div></div>
         </div>
       `,
-      quiz: [
-        {
-          q: "What should a GA do when unsure about a conduct-related next step?",
-          options: [
-            "Move forward and hope it works",
-            "Ignore the issue",
-            "Ask Dave or a supervisor for guidance",
-            "Let the student decide"
-          ],
-          answer: 2
-        },
-        {
-          q: "Where is the Password Book?",
-          options: [
-            "Under the Table",
-            "With Jack",
-            "Lower shelf on right",
-            "I don’t know"
-          ],
-          answer: 2
-        }
-      ]
     },
     {
       key: "systems",
-      title: "Systems",
       short: "Maxient, Outlook, 3rd Millennium, and the shared office drive.",
       meta: "Phase 02 • Systems and tools used in the office",
       body: `
@@ -695,37 +680,9 @@
           <figcaption><strong>Shared Drive:</strong> This is where you can access important office documents and shared GA resources.</figcaption>
         </figure>
       `,
-      quiz: [
-        {
-          q: "Which system is the primary conduct case-management platform?",
-          options: ["Outlook", "Maxient", "Canvas", "Banner"],
-          answer: 1
-        },
-        {
-          q: "What is the primary Unique keyword for checking sanction completion in 3rd Millennium?",
-          options: ["Student ID", "Student email", "Student name", "Nickname"],
-          answer: 1
-        },
-        {
-          q: "What should you update in Outlook before sending office emails?",
-          options: ["Profile picture only", "Your email password", "Your signature", "Your storage plan"],
-          answer: 2
-        },
-        {
-          q: "Where do you get Public Safety reports ?",
-          options: ["Outlook", "Maxient", "gmail", "Personal Email"],
-          answer: 0
-        },
-        {
-          q: "Where can you find important office documents like minimum sanction guidelines?",
-          options: ["Only in your Downloads folder", "The shared conduct drive and GA folder", "Instagram", "3rd Millennium"],
-          answer: 1
-        }
-      ]
     },
     {
       key: "casehandling",
-      title: "Case Handling",
       short: "Creating a case, merging reports, scheduling hearings, CRF, findings, sanctions, and hearing outcome workflow.",
       meta: "Phase 03 • Assigned case workflow",
       body: `
@@ -1184,57 +1141,9 @@
           </div>
         </div>
       `,
-      quiz: [
-          {
-            "q": "If you notice two separate reports have been filed for the exact same incident, what is the correct procedure to follow in Maxient?",
-            "options": [
-              "Create a new case for each report", 
-              "Merge the additional reports into the one existing case", 
-              "Delete the duplicate reports", 
-              "Wait for Dave to delete the extra reports"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "Which Maxient tool should be used to apply the same findings and sanctions to multiple students involved in the same incident?",
-            "options": ["Batch Print", "Rapid Resolve", "Merge Case", "Analytics 53"],
-            "answer": 1
-          },
-          {
-            "q": "To comply with the 48-hour business notice rule, if a hearing is scheduled for Tuesday at 10:00 AM, when is the latest the notification can be sent?",
-            "options": [
-              "Monday at 10:00 AM", 
-              "Sunday at 10:00 AM", 
-              "The previous Friday at 10:00 AM", 
-              "Tuesday at 8:00 AM"
-            ],
-            "answer": 2
-          },
-          {
-            "q": "When reviewing a student's class schedule in Maxient, what day of the week does the letter 'R' represent?",
-            "options": [
-              "Regular (Monday-Friday)", 
-              "Thursday", 
-              "Saturday/Sunday (Rest days)", 
-              "Tuesday"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "When completing the Case Resolution Form (CRF), how should you determine the due date for assigned sanctions?",
-            "options": [
-              "Set it for the end of the semester", 
-              "Ask the student when they want to finish", 
-              "Set it for exactly 30 days out", 
-              "Check the min Sanction guideline"
-            ],
-            "answer": 3
-          }
-        ]
     },
     {
       key: "dailyweekly",
-      title: "Daily and Weekly Responsibilities",
       short: "Recurring responsibilities that keep office operations organized and responsive.",
       meta: "Phase 04 • Recurring workflow responsibilities",
       body: `
@@ -1265,27 +1174,9 @@
           <div class="check-item"><div>Ask for guidance before acting on unclear workflow steps.</div></div>
         </div>
       `,
-      quiz: [
-        {
-          q: "Which of the following is a daily responsibility?",
-          options: ["Reviewing the Student Conduct inbox", "Printing parent letters in bulk only once a semester", "Budget approval", "Editing the student handbook"],
-          answer: 0
-        },
-        {
-          q: "Which of the following is a weekly responsibility?",
-          options: ["Overdue sanctions review", "Changing classroom schedules", "Residence hall lock changes", "Meal plan updates"],
-          answer: 0
-        },
-        {
-          q: "Why is this module important?",
-          options: ["Because recurring work keeps the office organized and responsive", "Because it replaces case handling", "Because it removes the need for systems training", "Because it only applies once per semester"],
-          answer: 0
-        }
-      ]
     },
     {
       key: "overduesanctions",
-      title: "Overdue Sanctions",
       short: "How to find overdue sanctions and send follow-up emails to students.",
       meta: "Phase 05 • Overdue sanctions workflow",
       body: `
@@ -1324,27 +1215,9 @@
           <p>If you are unable to locate your letter, have difficulty completing your sanctions, believe this notification was sent in error, or have any other concerns, please don’t hesitate to contact us at <strong>stconduct@hartford.edu</strong>.</p>
         </div>
       `,
-      quiz: [
-        {
-          q: "What should you review before emailing a student about overdue sanctions?",
-          options: ["Only Instagram", "The hearing resolution letter and sanction details", "Parking balance", "Meal plan usage"],
-          answer: 1
-        },
-        {
-          q: "What search term should a student use to find the original hearing resolution email?",
-          options: ["Outlook", "Student Conduct", "Maxient", "Survey"],
-          answer: 2
-        },
-        {
-          q: "What may happen if sanctions remain unresolved?",
-          options: ["Nothing", "A hold may be placed on the student account", "The case deletes automatically", "The student graduates automatically"],
-          answer: 1
-        }
-      ]
     },
     {
       key: "parentletters",
-      title: "Parent Letters",
       short: "Finding, generating, printing, mailing, and completing the parent-letter workflow.",
       meta: "Phase 06 • Parent letter workflow",
       body: `
@@ -1430,37 +1303,9 @@
         <h3>7. Update the Sanction After Mailing</h3>
         <p>After the letter has been mailed, go back to the case and update the <strong>Parent Letter</strong> sanction as <strong>Completed</strong>. This step was not shown in the video, but it should not be forgotten.</p>
       `,
-      quiz: [
-        {
-          q: "Which Analytics code is used in the example to find parent letter cases?",
-          options: ["7", "53", "101", "7121"],
-          answer: 1
-        },
-        {
-          q: "Who should be selected as the signer for the parent letter?",
-          options: ["The student", "Dave", "Any GA", "Public Safety"],
-          answer: 1
-        },
-        {
-          q: "What paper size should be used when printing the envelope?",
-          options: ["A4", "Letter", "Envelope #10", "Legal"],
-          answer: 2
-        },
-        {
-          q: "What code must be written on the top right corner of the envelope?",
-          options: ["53", "307", "7121", "101"],
-          answer: 2
-        },
-        {
-          q: "What should you do after the parent letter has been mailed?",
-          options: ["Delete the case", "Mark the Parent Letter sanction as completed", "Email the student", "Archive Outlook"],
-          answer: 1
-        }
-      ]
     },
     {
       key: "sanctioncosts",
-      title: "Sanction Costs",
       short: "Why sanction costs are tracked and how they are calculated for Dave.",
       meta: "Phase 07 • Sanction cost workflow",
       body: `
@@ -1482,22 +1327,9 @@
           <li>Send the completed information to Dave for final review and forwarding.</li>
         </ul>
       `,
-      quiz: [
-        {
-          q: "Why are sanction costs tracked?",
-          options: ["For social media posting", "Because assigned sanctions may have associated costs that must be calculated and reported", "To replace hearing letters", "Only for athletics"],
-          answer: 1
-        },
-        {
-          q: "Who receives the completed sanction cost information from the GA?",
-          options: ["Registrar", "Dave", "Public Safety", "The student"],
-          answer: 1
-        }
-      ]
     },
     {
       key: "survey",
-      title: "Survey",
       short: "Sending the anonymous process survey after a case has been closed.",
       meta: "Phase 08 • Survey follow-up",
       body: `
@@ -1520,22 +1352,9 @@
         <h3>Form administration</h3>
         <p>You are the form admin, so the survey form can also be edited or updated when needed.</p>
       `,
-      quiz: [
-        {
-          q: "When should the survey be sent?",
-          options: ["Before the hearing", "After the case has been closed", "Before creating the case", "Only once per semester"],
-          answer: 1
-        },
-        {
-          q: "Is the survey anonymous?",
-          options: ["Yes", "No"],
-          answer: 0
-        }
-      ]
     },
     {
       key: "socialmedia",
-      title: "Social Media / Awareness",
       short: "Weekly Instagram posting to spread awareness about handbook policy.",
       meta: "Phase 09 • Awareness and outreach",
       body: `
@@ -1557,44 +1376,21 @@
           <p>Posts should be professional, accurate, and aligned with the purpose of educating students about policy expectations.</p>
         </div>
       `,
-      quiz: [
-        {
-          q: "How often should Instagram awareness posts be made?",
-          options: ["Every week", "Only once a year", "Only during orientation", "Only when asked by students"],
-          answer: 0
-        },
-        {
-          q: "What is the goal of these posts?",
-          options: ["Entertainment only", "Spreading awareness about handbook policy", "Replacing hearings", "Tracking sanctions"],
-          answer: 1
-        }
-      ]
     }
   ];
 
-  const STORAGE_KEY = "ga_training_course_v7";
+  const moduleDetails = {{ modules|tojson }};
+  const csrfToken = {{ csrf_token|tojson }};
   let activeModuleIndex = 0;
-  let progressData = loadProgress();
-
-  function loadProgress() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { completed: {} };
-    } catch {
-      return { completed: {} };
-    }
-  }
-
-  function saveProgress(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
+  let completedModules = new Set({{ completed|tojson }});
 
   function isUnlocked(index) {
     if (index === 0) return true;
-    return !!progressData.completed[courseModules[index - 1].key];
+    return completedModules.has(courseModules[index - 1].key);
   }
 
   function updateOverallProgress() {
-    const completedCount = Object.values(progressData.completed).filter(Boolean).length;
+    const completedCount = completedModules.size;
     const percent = Math.round((completedCount / courseModules.length) * 100);
 
     const progressText = document.getElementById("progress-text");
@@ -1614,9 +1410,13 @@
       }
     });
 
-    const content = document.getElementById("page-content");
-    if (content) {
-      content.scrollIntoView({ behavior: "smooth", block: "start" });
+    const heading = document.querySelector(viewId === "result"
+      ? "#view-result .result-panel:not([hidden]) h2"
+      : `#view-${viewId} h2`);
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
     }
   }
 
@@ -1627,29 +1427,27 @@
     container.innerHTML = "";
 
     courseModules.forEach((module, index) => {
-      const completed = !!progressData.completed[module.key];
-      const unlocked = isUnlocked(index);
+      const completed = completedModules.has(module.key);
+      const unlocked = completed || isUnlocked(index);
       const phaseNum = String(index + 1).padStart(2, "0");
 
       const nodeClass = completed ? "complete" : unlocked ? "active" : "locked";
       const nodeText = completed ? "✓" : unlocked ? "▶" : "🔒";
       const cardClass = completed ? "complete" : unlocked ? "active" : "locked";
 
-      const actionMarkup = completed
-        ? `<span class="course-status-btn complete">Review</span>`
-        : unlocked
-          ? `<span class="course-status-btn active">Start Module</span>`
-          : `<span class="course-status-btn locked">Requires Phase ${String(index).padStart(2, "0")}</span>`;
+      const actionMarkup = unlocked
+        ? `<button type="button" class="course-status-btn ${nodeClass}">${completed ? "Review" : "Start Module"}</button>`
+        : `<span class="course-status-btn locked">Requires Phase ${String(index).padStart(2, "0")}</span>`;
 
       const wrapper = document.createElement("div");
       wrapper.className = "course-timeline-item";
       wrapper.innerHTML = `
-        <div class="course-timeline-node ${nodeClass}">${nodeText}</div>
-        <div class="course-card ${cardClass}" ${unlocked ? `onclick="openCourseModule(${index})"` : ""}>
+        <div class="course-timeline-node ${nodeClass}" aria-hidden="true">${nodeText}</div>
+        <div class="course-card ${cardClass}">
           <div class="course-title-row">
             <div>
               <div class="course-phase ${nodeClass}">Phase ${phaseNum}</div>
-              <h3>${module.title}</h3>
+              <h3></h3>
             </div>
             ${actionMarkup}
           </div>
@@ -1657,6 +1455,11 @@
         </div>
       `;
 
+      const title = moduleDetails[module.key].title;
+      wrapper.querySelector("h3").textContent = title;
+      const action = wrapper.querySelector("button");
+      action?.setAttribute("aria-label", `${completed ? "Review" : "Start"} ${title}`);
+      action?.addEventListener("click", () => openCourseModule(index));
       container.appendChild(wrapper);
     });
 
@@ -1668,7 +1471,7 @@
     const module = courseModules[index];
 
     document.getElementById("reading-meta").textContent = module.meta;
-    document.getElementById("reading-title").textContent = module.title;
+    document.getElementById("reading-title").textContent = moduleDetails[module.key].title;
     document.getElementById("reading-body").innerHTML = module.body;
 
     showCourseView("reading");
@@ -1677,67 +1480,84 @@
   function startCourseQuiz() {
     const module = courseModules[activeModuleIndex];
     const container = document.getElementById("quiz-container");
-    if (!container) return;
+    container.replaceChildren();
+    document.getElementById("quiz-status").textContent = "";
 
-    container.innerHTML = "";
+    moduleDetails[module.key].questions.forEach((question, index) => {
+      const group = document.createElement("fieldset");
+      group.className = "quiz-question";
+      const legend = document.createElement("legend");
+      legend.textContent = `${index + 1}. ${question.q}`;
+      group.appendChild(legend);
 
-    module.quiz.forEach((question, index) => {
-      const block = document.createElement("div");
-      block.className = "quiz-question";
-      block.innerHTML = `
-        <p>${index + 1}. ${question.q}</p>
-        ${question.options.map((option, optionIndex) => `
-          <label class="quiz-option">
-            <input type="radio" name="q${index}" value="${optionIndex}">
-            <span>${option}</span>
-          </label>
-        `).join("")}
-      `;
-      container.appendChild(block);
+      question.options.forEach((option, optionIndex) => {
+        const label = document.createElement("label");
+        label.className = "quiz-option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `q${index}`;
+        input.value = optionIndex;
+        const text = document.createElement("span");
+        text.textContent = option;
+        label.append(input, text);
+        group.appendChild(label);
+      });
+      container.appendChild(group);
     });
 
     showCourseView("quiz");
   }
 
-  function submitCourseQuiz() {
+  async function submitCourseQuiz() {
     const module = courseModules[activeModuleIndex];
-    let correct = 0;
-    let allAnswered = true;
-
-    module.quiz.forEach((question, index) => {
-      const selected = document.querySelector(`input[name="q${index}"]:checked`);
-      if (!selected) {
-        allAnswered = false;
-        return;
-      }
-
-      if (parseInt(selected.value, 10) === question.answer) {
-        correct += 1;
-      }
-    });
-
-    if (!allAnswered) {
-      alert("Please answer all questions before submitting.");
+    const status = document.getElementById("quiz-status");
+    const button = document.getElementById("submit-quiz");
+    const reviewButton = document.getElementById("review-before-submit");
+    const answers = moduleDetails[module.key].questions.map(
+      (_, index) => document.querySelector(`input[name="q${index}"]:checked`)?.value
+    );
+    const missing = answers.indexOf(undefined);
+    if (missing !== -1) {
+      status.textContent = `Choose an answer for question ${missing + 1}.`;
+      document.querySelector(`input[name="q${missing}"]`)?.focus();
       return;
     }
+    if (button.disabled) return;
 
-    const percent = Math.round((correct / module.quiz.length) * 100);
+    status.textContent = "Saving quiz results…";
+    button.disabled = true;
+    reviewButton.disabled = true;
+    try {
+      const response = await fetch(`/api/training/${module.key}/quiz`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ csrf_token: csrfToken, answers: answers.map(Number) }),
+      });
+      if (response.redirected || response.status === 403) {
+        throw new Error("Your session has expired. Sign in again before resuming training.");
+      }
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(typeof result.detail === "string" ? result.detail : "The quiz could not be saved.");
+      }
 
-    document.getElementById("result-success").style.display = "none";
-    document.getElementById("result-fail").style.display = "none";
-
-    if (percent === 100) {
-      document.getElementById("score-pass").textContent = percent;
-      document.getElementById("result-success").style.display = "block";
-      progressData.completed[module.key] = true;
-      saveProgress(progressData);
-      updateOverallProgress();
-    } else {
-      document.getElementById("score-fail").textContent = percent;
-      document.getElementById("result-fail").style.display = "block";
+      completedModules = new Set(result.completed);
+      const passed = result.incorrect.length === 0;
+      document.getElementById("result-success").hidden = !passed;
+      document.getElementById("result-fail").hidden = passed;
+      document.getElementById(passed ? "score-pass" : "score-fail").textContent = result.score;
+      if (!passed) {
+        document.getElementById("quiz-feedback").textContent = `Review questions ${result.incorrect.join(", ")}.`;
+      }
+      status.textContent = "";
+      renderTimeline();
+      showCourseView("result");
+    } catch (error) {
+      status.textContent = error instanceof TypeError ? "Connection lost. Your answers are still here. Try submitting again." : error.message;
+    } finally {
+      button.disabled = false;
+      reviewButton.disabled = false;
     }
-
-    showCourseView("result");
   }
 
   function returnToCourseTimeline() {
@@ -1746,5 +1566,9 @@
   }
 
   renderTimeline();
+  if (new URLSearchParams(window.location.search).get("resume") === "1") {
+    const nextIndex = courseModules.findIndex((module) => !completedModules.has(module.key));
+    if (nextIndex >= 0) openCourseModule(nextIndex);
+  }
 </script>
 {% endblock %}

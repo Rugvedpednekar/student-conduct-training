@@ -1,0 +1,335 @@
+{
+  "orientation": {
+    "title": "Orientation",
+    "questions": [
+      {
+        "q": "What should a GA do when unsure about a conduct-related next step?",
+        "options": [
+          "Move forward and hope it works",
+          "Ignore the issue",
+          "Ask Dave or a supervisor for guidance",
+          "Let the student decide"
+        ],
+        "answer": 2
+      },
+      {
+        "q": "Where is the Password Book?",
+        "options": [
+          "Under the Table",
+          "With Jack",
+          "Lower shelf on right",
+          "I don’t know"
+        ],
+        "answer": 2
+      }
+    ]
+  },
+  "systems": {
+    "title": "Systems",
+    "questions": [
+      {
+        "q": "Which system is the primary conduct case-management platform?",
+        "options": [
+          "Outlook",
+          "Maxient",
+          "Canvas",
+          "Banner"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "What is the primary Unique keyword for checking sanction completion in 3rd Millennium?",
+        "options": [
+          "Student ID",
+          "Student email",
+          "Student name",
+          "Nickname"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "What should you update in Outlook before sending office emails?",
+        "options": [
+          "Profile picture only",
+          "Your email password",
+          "Your signature",
+          "Your storage plan"
+        ],
+        "answer": 2
+      },
+      {
+        "q": "Where do you get Public Safety reports ?",
+        "options": [
+          "Outlook",
+          "Maxient",
+          "gmail",
+          "Personal Email"
+        ],
+        "answer": 0
+      },
+      {
+        "q": "Where can you find important office documents like minimum sanction guidelines?",
+        "options": [
+          "Only in your Downloads folder",
+          "The shared conduct drive and GA folder",
+          "Instagram",
+          "3rd Millennium"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "casehandling": {
+    "title": "Case Handling",
+    "questions": [
+      {
+        "q": "If you notice two separate reports have been filed for the exact same incident, what is the correct procedure to follow in Maxient?",
+        "options": [
+          "Create a new case for each report",
+          "Merge the additional reports into the one existing case",
+          "Delete the duplicate reports",
+          "Wait for Dave to delete the extra reports"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "Which Maxient tool should be used to apply the same findings and sanctions to multiple students involved in the same incident?",
+        "options": [
+          "Batch Print",
+          "Rapid Resolve",
+          "Merge Case",
+          "Analytics 53"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "To comply with the 48-hour business notice rule, if a hearing is scheduled for Tuesday at 10:00 AM, when is the latest the notification can be sent?",
+        "options": [
+          "Monday at 10:00 AM",
+          "Sunday at 10:00 AM",
+          "The previous Friday at 10:00 AM",
+          "Tuesday at 8:00 AM"
+        ],
+        "answer": 2
+      },
+      {
+        "q": "When reviewing a student's class schedule in Maxient, what day of the week does the letter 'R' represent?",
+        "options": [
+          "Regular (Monday-Friday)",
+          "Thursday",
+          "Saturday/Sunday (Rest days)",
+          "Tuesday"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "When completing the Case Resolution Form (CRF), how should you determine the due date for assigned sanctions?",
+        "options": [
+          "Set it for the end of the semester",
+          "Ask the student when they want to finish",
+          "Set it for exactly 30 days out",
+          "Check the min Sanction guideline"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  "dailyweekly": {
+    "title": "Daily and Weekly Responsibilities",
+    "questions": [
+      {
+        "q": "Which of the following is a daily responsibility?",
+        "options": [
+          "Reviewing the Student Conduct inbox",
+          "Printing parent letters in bulk only once a semester",
+          "Budget approval",
+          "Editing the student handbook"
+        ],
+        "answer": 0
+      },
+      {
+        "q": "Which of the following is a weekly responsibility?",
+        "options": [
+          "Overdue sanctions review",
+          "Changing classroom schedules",
+          "Residence hall lock changes",
+          "Meal plan updates"
+        ],
+        "answer": 0
+      },
+      {
+        "q": "Why is this module important?",
+        "options": [
+          "Because recurring work keeps the office organized and responsive",
+          "Because it replaces case handling",
+          "Because it removes the need for systems training",
+          "Because it only applies once per semester"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  "overduesanctions": {
+    "title": "Overdue Sanctions",
+    "questions": [
+      {
+        "q": "What should you review before emailing a student about overdue sanctions?",
+        "options": [
+          "Only Instagram",
+          "The hearing resolution letter and sanction details",
+          "Parking balance",
+          "Meal plan usage"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "What search term should a student use to find the original hearing resolution email?",
+        "options": [
+          "Outlook",
+          "Student Conduct",
+          "Maxient",
+          "Survey"
+        ],
+        "answer": 2
+      },
+      {
+        "q": "What may happen if sanctions remain unresolved?",
+        "options": [
+          "Nothing",
+          "A hold may be placed on the student account",
+          "The case deletes automatically",
+          "The student graduates automatically"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "parentletters": {
+    "title": "Parent Letters",
+    "questions": [
+      {
+        "q": "Which Analytics code is used in the example to find parent letter cases?",
+        "options": [
+          "7",
+          "53",
+          "101",
+          "7121"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "Who should be selected as the signer for the parent letter?",
+        "options": [
+          "The student",
+          "Dave",
+          "Any GA",
+          "Public Safety"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "What paper size should be used when printing the envelope?",
+        "options": [
+          "A4",
+          "Letter",
+          "Envelope #10",
+          "Legal"
+        ],
+        "answer": 2
+      },
+      {
+        "q": "What code must be written on the top right corner of the envelope?",
+        "options": [
+          "53",
+          "307",
+          "7121",
+          "101"
+        ],
+        "answer": 2
+      },
+      {
+        "q": "What should you do after the parent letter has been mailed?",
+        "options": [
+          "Delete the case",
+          "Mark the Parent Letter sanction as completed",
+          "Email the student",
+          "Archive Outlook"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "sanctioncosts": {
+    "title": "Sanction Costs",
+    "questions": [
+      {
+        "q": "Why are sanction costs tracked?",
+        "options": [
+          "For social media posting",
+          "Because assigned sanctions may have associated costs that must be calculated and reported",
+          "To replace hearing letters",
+          "Only for athletics"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "Who receives the completed sanction cost information from the GA?",
+        "options": [
+          "Registrar",
+          "Dave",
+          "Public Safety",
+          "The student"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "survey": {
+    "title": "Survey",
+    "questions": [
+      {
+        "q": "When should the survey be sent?",
+        "options": [
+          "Before the hearing",
+          "After the case has been closed",
+          "Before creating the case",
+          "Only once per semester"
+        ],
+        "answer": 1
+      },
+      {
+        "q": "Is the survey anonymous?",
+        "options": [
+          "Yes",
+          "No"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  "socialmedia": {
+    "title": "Social Media / Awareness",
+    "questions": [
+      {
+        "q": "How often should Instagram awareness posts be made?",
+        "options": [
+          "Every week",
+          "Only once a year",
+          "Only during orientation",
+          "Only when asked by students"
+        ],
+        "answer": 0
+      },
+      {
+        "q": "What is the goal of these posts?",
+        "options": [
+          "Entertainment only",
+          "Spreading awareness about handbook policy",
+          "Replacing hearings",
+          "Tracking sanctions"
+        ],
+        "answer": 1
+      }
+    ]
+  }
+}
