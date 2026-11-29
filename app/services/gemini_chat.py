@@ -10,7 +10,7 @@ from app.config import settings
 
 GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/models"
 HANDBOOK_SOURCE = "Student Handbook (2025–26)"
-HANDBOOK_LINK = "https://www.hartford.edu/current-students/_files/6.5_current_students_student_handbook.pdf"
+HANDBOOK_LINK = "https://www.hartford.edu/current-students/student-handbook/default.aspx"
 HANDBOOK_PATH = Path(__file__).resolve().parents[1] / "data" / "student_handbook.txt"
 SYSTEM_INSTRUCTION = (
     "Summarize the supplied public University of Hartford Student Handbook excerpt for the question. "
