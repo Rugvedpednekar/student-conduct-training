@@ -344,3 +344,41 @@ pre { max-width: 100%; overflow-x: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Theme controls and dark palette */
+.theme-toggle { min-height: 44px; padding: .55rem .8rem; border-radius: .65rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.theme-toggle[hidden] { display: none; }
+.login-card > .theme-toggle { display: block; margin-left: auto; margin-bottom: 1rem; }
+.login-card > .theme-toggle[hidden] { display: none; }
+.topbar-right { align-items: center; }
+@media(max-width: 768px) { .topbar-right { flex-direction: column; align-items: stretch; gap: .25rem; } .theme-toggle { padding: .4rem; font-size: .75rem; } }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #a4bce8; --primary-deep: #c4d6fa; --primary-soft: #263850;
+  --bg: #101722; --surface: #182332; --surface-soft: #202d3e;
+  --border: #34455d; --text: #e8effa; --muted: #b2c0d3;
+  --success: #80d5a7; --warning: #f3c77e; --danger: #ffa2ad;
+  --shadow-sm: 0 8px 20px #0003; --shadow-md: 0 14px 32px #0004;
+}
+[data-theme="dark"] :is(.sidebar,.login-body) { background: var(--bg); color: var(--text); }
+[data-theme="dark"] :is(.login-card,.module-card,.function-tile,.progress-card,.dashboard-progress-card,.dashboard-contact,.dashboard-action:not(.dashboard-action-primary),.dash-feature-card.secondary,.case-step-card,.step,.chat-empty,.chat-bubble.assistant) { background: var(--surface); border-color: var(--border); color: var(--text); }
+[data-theme="dark"] :is(.hero,.page-hero-main,.dashboard-contacts-card,.case-subcard,.case-stage,.check-item,.step.active,.dash-feature-card.tertiary,.chip,.chat-bubble.user) { background: var(--surface-soft); border-color: var(--border); color: var(--text); }
+[data-theme="dark"] :is(.nav-link,.dashboard-title,.dashboard-description,.dashboard-muted,.module-card p,.function-tile p,.dashboard-contact span,.dashboard-progress-card p,.dashboard-action:not(.dashboard-action-primary) p,.breadcrumb,.dashboard-breadcrumb,.shell-footer) { color: var(--muted); }
+[data-theme="dark"] :is(.dashboard-title,.nav-link.active,.nav-link:hover) { color: var(--text); }
+[data-theme="dark"] :is(.nav-link.active,.nav-link:hover,.module-icon,.function-icon,.avatar,.case-stage-icon,.btn-soft,.badge.info,.chat-source-tag,.progress,.progress-bar) { background: var(--primary-soft); color: var(--primary-deep); }
+[data-theme="dark"] :is(.nav-toggle,.topbar .btn-light,input:not([type=checkbox]):not([type=radio]),textarea,select) { background: var(--surface-soft); color: var(--text); border-color: var(--border); }
+[data-theme="dark"] :is(.portal-primary,.btn-primary,.chip.active) { background: #355c88; color: #fff; }
+[data-theme="dark"] :is(.portal-primary,.btn-primary):hover { background: #426f9f; color: #fff; }
+[data-theme="dark"] :is(.notice,.badge.alert) { background: #44351e; color: #f3d59e; }
+[data-theme="dark"] .notice-danger { background: #462632; color: #ffc4cc; }
+[data-theme="dark"] :is(.portal-confirmation,.check-item.done,.case-stage.is-complete) { background: #203e32; color: #b0eac9; }
+[data-theme="dark"] .error { color: #ffa2ad; }
+[data-theme="dark"] .ai-chat-page {
+  --chat-bg: var(--bg); --chat-surface: var(--surface); --chat-border: var(--border);
+  --chat-text: var(--text); --chat-muted: var(--muted); --chat-accent: var(--primary);
+  --chat-accent-soft: var(--primary-soft); --chat-warning-bg: #44351e; --chat-warning-border: #695535;
+}
+[data-theme="dark"] .ai-chat-page :is(.ai-chat-shell,.ai-chat-header,.chat-composer,.chat-empty-state,.chat-input-shell,.chat-typing,.chat-message-row.assistant .chat-bubble,.ai-chip,.chat-empty-prompt,.ai-help-list li,.ai-chat-status,.chat-btn-secondary,.chat-source-tag) { background: var(--surface); color: var(--text); border-color: var(--border); }
+[data-theme="dark"] .ai-chat-page :is(.chat-input,.chat-meta,.chat-footer-text) { color: var(--muted); }
+[data-theme="dark"] .ai-chat-page .ai-note-box p { color: #f3d59e; }
+[data-theme="dark"] .ai-chat-page :is(.ai-chip,.chat-empty-prompt,.chat-btn-secondary):hover { background: var(--surface-soft); }
