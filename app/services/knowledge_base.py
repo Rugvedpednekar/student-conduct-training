@@ -29,7 +29,7 @@ SOURCE_LINKS = {
     for filename in DEFAULT_TRAINING_FILES
 }
 SOURCE_LINKS["Student Handbook"] = (
-    "https://www.hartford.edu/current-students/_files/6.5_current_students_student_handbook.pdf"
+    "https://www.hartford.edu/current-students/student-handbook/default.aspx"
 )
 
 
