@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -50,4 +51,4 @@ async def auth_redirect_handler(request: Request, exc: HTTPException):
         return RedirectResponse(url="/dashboard", status_code=303)
     if exc.status_code == 401:
         return RedirectResponse(url="/login", status_code=303)
-    raise exc
+    return await http_exception_handler(request, exc)

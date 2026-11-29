@@ -1,0 +1,122 @@
+"""Run with python -m scripts.smoke_portal_workflows against isolated synthetic data."""
+
+import os
+import re
+from datetime import date
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+from openpyxl import Workbook, load_workbook
+
+
+def csrf_token(html: str) -> str:
+    match = re.search(r'name="csrf_token" value="([^"]+)"', html)
+    assert match
+    return match[1]
+
+
+def sign_in(client: TestClient, username: str) -> None:
+    response = client.post(
+        "/login",
+        data={
+            "username": username,
+            "password": "synthetic-test-passphrase",
+            "csrf_token": csrf_token(client.get("/login").text),
+        },
+        follow_redirects=False,
+    )
+    assert response.status_code == 303, response.text
+
+
+def verify() -> None:
+    from app.main import app
+    from app.services.training import MODULE_KEYS, QUIZZES
+
+    first, second = MODULE_KEYS[:2]
+    answers = [question["answer"] for question in QUIZZES[first]["questions"]]
+    with TestClient(app) as admin, TestClient(app) as staff:
+        assert admin.get("/healthz").json() == {"status": "ok"}
+        assert 'class="portal-primary">Sign In' in admin.get("/login").text
+        sign_in(admin, "test_admin")
+        sign_in(staff, "test_staff")
+
+        dashboard = admin.get("/dashboard")
+        assert "Start Training" in dashboard.text
+        assert "Run an Overdue Sanctions Report" in dashboard.text
+        assert "Content Admin" in dashboard.text
+        assert "Content Admin" not in staff.get("/dashboard").text
+        token = csrf_token(dashboard.text)
+        submission = {"csrf_token": token, "answers": answers}
+        assert admin.post(f"/api/training/{second}/quiz", json=submission).status_code == 409
+        assert admin.post(f"/api/training/{first}/quiz", json={**submission, "csrf_token": "invalid"}).status_code == 403
+        assert admin.post(f"/api/training/{first}/quiz", json={**submission, "answers": []}).status_code == 422
+        wrong = answers.copy()
+        wrong[0] = (wrong[0] + 1) % len(QUIZZES[first]["questions"][0]["options"])
+        failed = admin.post(f"/api/training/{first}/quiz", json={**submission, "answers": wrong}).json()
+        assert failed["incorrect"] == [1] and failed["completed"] == []
+        for _ in range(2):
+            passed = admin.post(f"/api/training/{first}/quiz", json=submission).json()
+            assert passed["score"] == 100 and passed["completed"] == [first]
+        assert "Continue Training" in admin.get("/dashboard").text
+        assert "Start Training" in staff.get("/dashboard").text
+        with TestClient(app) as another_device:
+            sign_in(another_device, "test_admin")
+            assert "Continue Training" in another_device.get("/dashboard").text
+
+        editor = "/admin/content/case-handling"
+        case_path = "/case-handling"
+        assert "Staff Guidance" not in staff.get(case_path).text
+        update = {"title": "Review Test <Note>", "body": "Synthetic guidance", "csrf_token": token}
+        assert admin.get(editor).status_code == 200
+        assert staff.post(f"{editor}/overview", data=update, follow_redirects=False).status_code == 303
+        assert "Synthetic guidance" not in staff.get(case_path).text
+        result = admin.post(f"{editor}/overview", data=update)
+        assert "Your changes are live" in result.text
+        published = staff.get(case_path).text
+        assert "Staff Guidance" in published
+        assert "Review Test &lt;Note&gt;" in published and "Synthetic guidance" in published
+        assert admin.get("/admin/content/escalation").status_code == 404
+
+        overdue = staff.get("/overdue-sanctions").text
+        assert overdue.index('id="process-report"') < overdue.index('id="export-instructions"')
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.append(["Full Name", "Assigned Sanctions", "Status", "Next Deadline"])
+        sheet.append(["Synthetic Record", "Example training item", "Open", date(2026, 11, 29)])
+        stream = BytesIO()
+        workbook.save(stream)
+
+        for date_to, expected in (("2026-11-30", 1), ("2026-11-28", 0)):
+            report = staff.post(
+                "/api/overdue-sanctions/process",
+                files={"file": ("synthetic-maxient.xlsx", stream.getvalue())},
+                data={"date_from": "2026-11-01", "date_to": date_to},
+            )
+            assert report.status_code == 200, report.text
+            payload = report.json()
+            assert payload["total_rows"] == len(payload["preview_rows"]) == expected
+            assert admin.get(payload["download_url"]).status_code == 404
+            download = staff.get(payload["download_url"])
+            assert download.status_code == 200
+            output = load_workbook(BytesIO(download.content))
+            assert output["Overdue Sanctions"].max_row == 1 + expected
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as temp:
+        with patch.dict(
+            os.environ,
+            {
+                "SECRET_KEY": "synthetic-test-only-session-key-at-least-32-characters",
+                "DATABASE_URL": f"sqlite:///{temp}/portal.db",
+                "SECURE_COOKIES": "false",
+                "INITIAL_ADMIN_USERNAME": "test_admin",
+                "INITIAL_ADMIN_PASSWORD": "synthetic-test-passphrase",
+                "INITIAL_USER_USERNAME": "test_staff",
+                "INITIAL_USER_PASSWORD": "synthetic-test-passphrase",
+            },
+        ), patch("tempfile.tempdir", temp):
+            verify()
+    print("Portal workflow smoke checks passed.")

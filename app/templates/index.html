@@ -2,55 +2,38 @@
 
 {% block content %}
 <section class="dashboard-page">
-  <section class="dashboard-hero">
+  <header class="dashboard-hero">
     <div class="dashboard-hero-main">
-      <div class="dashboard-breadcrumb">Admin Portal › Dashboard</div>
-      <h1 class="dashboard-title">
-        Welcome to the <span>Student Conduct Team</span>
-      </h1>
-      <p class="dashboard-description">
-        This portal helps Graduate Assistants learn Student Conduct systems, daily workflow,
-        case handling, sanctions tracking, parent-letter workflow, and communication expectations.
-      </p>
+      <h1 class="dashboard-title">Student Conduct <span>Portal</span></h1>
+      <p class="dashboard-description">Training and daily workflows for Graduate Assistants.</p>
     </div>
+  </header>
 
-  </section>
+  <section class="portal-task-grid" aria-label="Primary tasks">
+    <article class="card portal-task">
+      <h2>Training</h2>
+      <p>{{ completed_count }} of {{ module_count }} modules completed</p>
+      <progress value="{{ completed_count }}" max="{{ module_count }}" aria-label="Training progress"></progress>
+      {% if next_module %}<p>Next module · {{ next_module }}</p>{% endif %}
+      <a href="/training-flow{% if next_module %}?resume=1{% endif %}" class="portal-primary">
+        {% if not next_module %}Review Training{% elif completed_count %}Continue Training{% else %}Start Training{% endif %}
+      </a>
+    </article>
 
-  <section class="dashboard-actions">
-    <a href="/training-flow" class="dashboard-action dashboard-action-primary">
-      <div class="dashboard-action-icon">▶</div>
-      <div>
-        <h3>Start Training</h3>
-        <p>Begin the structured onboarding path and complete each learning phase.</p>
-      </div>
-    </a>
-
-    <a href="/systems" class="dashboard-action">
-      <div class="dashboard-action-icon">🖥</div>
-      <div>
-        <h3>Systems</h3>
-        <p>Learn Maxient, Outlook, Outlook Calendar, and 3rd Millennium workflows.</p>
-      </div>
-    </a>
-
-    <a href="/responsibilities" class="dashboard-action">
-      <div class="dashboard-action-icon">✓</div>
-      <div>
-        <h3>Responsibilities</h3>
-        <p>Review daily, weekly, and recurring operational responsibilities.</p>
-      </div>
-    </a>
+    <article class="card portal-task">
+      <h2>Overdue Sanctions</h2>
+      <p>Filter a Maxient export by deadline, preview the matching rows, and download the cleaned workbook.</p>
+      <a href="/overdue-sanctions#process-report" class="portal-primary">Run an Overdue Sanctions Report</a>
+    </article>
   </section>
 
   <section class="dashboard-section">
     <div class="dashboard-section-head">
-      <h2>Office Functions &amp; Systems</h2>
-      <a href="/training-flow">View Full Training Flow</a>
+      <h2>Office Reference</h2>
     </div>
 
     <div class="dashboard-functions-grid">
       <a href="/office-overview" class="function-tile">
-        <div class="function-icon">🏛</div>
         <div>
           <h4>Office Overview</h4>
           <p>Understand the mission, structure, and key collaborators within Student Conduct.</p>
@@ -58,7 +41,6 @@
       </a>
 
       <a href="/systems" class="function-tile">
-        <div class="function-icon">🗄</div>
         <div>
           <h4>Systems</h4>
           <p>Learn how Maxient, Outlook, and 3rd Millennium support daily office work.</p>
@@ -66,7 +48,6 @@
       </a>
 
       <a href="/responsibilities" class="function-tile">
-        <div class="function-icon">📅</div>
         <div>
           <h4>Responsibilities</h4>
           <p>Review daily routines, weekly tasks, and expectations for consistent workflow support.</p>
@@ -74,7 +55,6 @@
       </a>
 
       <a href="/case-handling" class="function-tile">
-        <div class="function-icon">📁</div>
         <div>
           <h4>Case Handling</h4>
           <p>Follow the case lifecycle from intake through hearing preparation, documentation, and closure.</p>
@@ -82,7 +62,6 @@
       </a>
 
       <a href="/parent-letters" class="function-tile">
-        <div class="function-icon">👨‍👩‍👧</div>
         <div>
           <h4>Parent Letters</h4>
           <p>Learn the workflow for address verification, drafting, review, and parent communication.</p>
@@ -90,7 +69,6 @@
       </a>
 
       <a href="/hearing" class="function-tile">
-        <div class="function-icon">🧭</div>
         <div>
           <h4>Hearing</h4>
           <p>Review step-by-step pre-hearing preparation, verification, and confidentiality expectations.</p>
@@ -98,23 +76,13 @@
       </a>
 
       <a href="/sanctions" class="function-tile">
-        <div class="function-icon">⚖</div>
         <div>
           <h4>Sanctions</h4>
           <p>Review minimum sanctioning guidelines, completion tracking, and hold-related workflow rules.</p>
         </div>
       </a>
 
-      <a href="/overdue-sanctions" class="function-tile">
-        <div class="function-icon">📊</div>
-        <div>
-          <h4>Overdue Sanctions</h4>
-          <p>Export overdue sanctions from Maxient, clean the report, and focus follow-up on actionable fields.</p>
-        </div>
-      </a>
-
       <a href="/ai-chat" class="function-tile">
-        <div class="function-icon">💬</div>
         <div>
           <h4>AI Chat</h4>
           <p>Ask grounded questions using training pages and Student Handbook guidance.</p>
@@ -141,25 +109,21 @@
 
       <div class="dashboard-contact-grid">
         <div class="dashboard-contact">
-          <div class="dashboard-avatar"></div>
           <h4>Dave Stender</h4>
           <span>Executive Director,Student Conduct, Conflict Resolution & Compliance </span>
         </div>
 
         <div class="dashboard-contact">
-          <div class="dashboard-avatar"></div>
           <h4>Tim Humiston</h4>
           <span>Public Safety </span>
         </div>
 
         <div class="dashboard-contact">
-          <div class="dashboard-avatar"></div>
           <h4>Jack / John Bushell  </h4>
           <span>Health and Wellness</span>
         </div>
 
         <div class="dashboard-contact">
-          <div class="dashboard-avatar"></div>
           <h4>GIPP Grad </h4>
           <span>GIPPGRADS@hartford.edu</span>
         </div>
@@ -184,7 +148,6 @@
         >
           Open Handbook
         </a>
-        <a href="/training-flow" class="btn-outline-light">Go to Training</a>
       </div>
     </div>
   </section>

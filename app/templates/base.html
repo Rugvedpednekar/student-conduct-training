@@ -16,46 +16,45 @@
   <link rel="stylesheet" href="/static/css/portal.css" />
 </head>
 <body>
+  <a class="portal-skip" href="#page-content">Skip to content</a>
   <div class="portal-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand-card">
-        <h1>GA Training Portal</h1>
+        <strong>GA Training Portal</strong>
         <p>Office of Student Conduct</p>
         {% if user and user.role and user.role.name == 'admin' %}
           <span class="badge alert">Admin Mode</span>
         {% endif %}
       </div>
 
-      <nav aria-label="Sidebar Navigation">
-        <ul class="nav-list">
-          {% for slug, details in all_pages.items() %}
-            {% if slug not in ['quick-reference', 'escalation'] %}
-              <li>
-                <a class="nav-link {% if page_name == slug %}active{% endif %}" href="/{{ slug }}">
-                  <span>{{ details.label }}</span>
-                </a>
-              </li>
-            {% endif %}
-          {% endfor %}
-
-          {% if user and user.role and user.role.name == 'admin' %}
-            <li>
-              <a
-                class="nav-link {% if request.url.path.startswith('/admin') %}active{% endif %}"
-                href="/admin"
-              >
-                <span>Content Admin</span>
-              </a>
-            </li>
-          {% endif %}
-        </ul>
+      <nav aria-label="Portal navigation">
+        {% set groups = [
+          ("", ["dashboard"]),
+          ("Onboarding", ["training-flow", "office-overview", "systems", "responsibilities"]),
+          ("Daily Work", ["overdue-sanctions", "case-handling", "hearing", "sanctions", "parent-letters"]),
+          ("Reference", ["ai-chat", "about"])
+        ] %}
+        {% for heading, slugs in groups %}
+          {% if heading %}<p class="portal-nav-heading">{{ heading }}</p>{% endif %}
+          <ul class="nav-list">
+            {% for slug in slugs %}
+              <li><a class="nav-link{% if page_name == slug %} active{% endif %}" href="/{{ slug }}"{% if page_name == slug %} aria-current="page"{% endif %}>{{ all_pages[slug].label }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endfor %}
+        {% if user and user.role and user.role.name == 'admin' %}
+          <p class="portal-nav-heading">Administration</p>
+          <ul class="nav-list">
+            <li><a class="nav-link{% if request.url.path.startswith('/admin') %} active{% endif %}" href="/admin"{% if request.url.path == '/admin' %} aria-current="page"{% endif %}>Content Admin</a></li>
+          </ul>
+        {% endif %}
       </nav>
     </aside>
 
     <section class="main-panel">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation">☰</button>
+          <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button>
           <div>
             <h2 id="page-title">{{ page_label if page_label else "GA Training Portal" }}</h2>
             <p id="page-subtitle">
@@ -76,8 +75,19 @@
         </div>
       </header>
 
-      <main id="page-content">
+      <main id="page-content" tabindex="-1">
         {% block content %}{% endblock %}
+        {% if guidance %}
+          <section class="card portal-guidance" id="staff-guidance" aria-labelledby="staff-guidance-title">
+            <h2 id="staff-guidance-title">Staff Guidance</h2>
+            {% for section in guidance %}
+              <article>
+                <h3>{{ section.title }}</h3>
+                <p>{{ section.body }}</p>
+              </article>
+            {% endfor %}
+          </section>
+        {% endif %}
       </main>
 
       <footer class="shell-footer">
@@ -86,11 +96,7 @@
     </section>
   </div>
 
-  <script>
-    document.getElementById('nav-toggle')?.addEventListener('click', () => {
-      document.getElementById('sidebar')?.classList.toggle('open');
-    });
-  </script>
+  <script src="/static/js/portal-nav.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

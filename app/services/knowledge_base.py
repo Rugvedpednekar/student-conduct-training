@@ -20,6 +20,19 @@ DEFAULT_TRAINING_FILES = [
 ]
 
 
+def _training_label(filename: str) -> str:
+    return f"Training: {Path(filename).stem.replace('-', ' ').title()}"
+
+
+SOURCE_LINKS = {
+    _training_label(filename): f"/{Path(filename).stem if filename != 'index.html' else 'dashboard'}"
+    for filename in DEFAULT_TRAINING_FILES
+}
+SOURCE_LINKS["Student Handbook"] = (
+    "https://www.hartford.edu/current-students/_files/6.5_current_students_student_handbook.pdf"
+)
+
+
 class KnowledgeSource:
     def __init__(self, label: str, content: str):
         self.label = label
@@ -50,7 +63,7 @@ def _load_training_sources() -> list[KnowledgeSource]:
         if not file_path.exists():
             continue
         text = _clean_html_to_text(file_path.read_text(encoding="utf-8"))
-        label = f"Training: {file_name.replace('.html', '').replace('-', ' ').title()}"
+        label = _training_label(file_name)
         sources.append(KnowledgeSource(label=label, content=text))
 
     return sources

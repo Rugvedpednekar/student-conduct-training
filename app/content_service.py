@@ -27,3 +27,18 @@ def get_page_content(db: Session, page_name: str) -> list[EditableContent]:
             )
         )
     return fallback
+
+
+# These pages have live templates that can display supplemental staff guidance.
+EDITABLE_PAGES = {slug: page for slug, page in PAGES.items() if slug not in {"escalation", "quick-reference"}}
+
+
+def get_published_guidance(db: Session, page_name: str) -> list[EditableContent]:
+    defaults = {
+        section["section_key"]: (section["title"], section["body"])
+        for section in EDITABLE_PAGES.get(page_name, {}).get("sections", [])
+    }
+    return [
+        section for section in get_page_content(db, page_name)
+        if defaults.get(section.section_key) != (section.title, section.body)
+    ]

@@ -7,19 +7,21 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
-from app.auth import get_csrf_token
+from app.auth import enforce_csrf, get_csrf_token
 from app.content_defaults import PAGES
-from app.content_service import get_page_content
+from app.content_service import get_published_guidance
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import User
-from app.schemas import ChatRequest
+from app.schemas import ChatRequest, TrainingQuizSubmission
+from app.services.knowledge_base import SOURCE_LINKS
 from app.services.nova_chat import NovaChatService
 from app.services.overdue_sanctions import OverdueSanctionsError, process_overdue_sanctions_workbook
+from app.services.training import MODULE_KEYS, PUBLIC_MODULES, QUIZZES, completed_modules, record_completion
 
 router = APIRouter()
 _DOWNLOAD_TTL = timedelta(hours=1)
-_generated_downloads: dict[str, dict[str, str | datetime]] = {}
+_generated_downloads: dict[str, dict[str, str | int | datetime]] = {}
 
 
 def _cleanup_expired_downloads() -> None:
@@ -39,39 +41,19 @@ def _cleanup_expired_downloads() -> None:
                 pass
 
 
-def render_dynamic_page(request: Request, page_name: str, db: Session, user: User):
-    if page_name not in PAGES:
-        raise HTTPException(status_code=404)
-
-    sections = get_page_content(db, page_name)
-    templates = request.app.state.templates
-
-    return templates.TemplateResponse(
-        "page.html",
-        {
-            "request": request,
+def render_portal_page(request: Request, user: User, db: Session, page_name: str, **context):
+    template_name = "index.html" if page_name == "dashboard" else f"{page_name}.html"
+    return request.app.state.templates.TemplateResponse(
+        request=request,
+        name=template_name,
+        context={
             "user": user,
             "page_name": page_name,
             "page_label": PAGES[page_name]["label"],
-            "sections": sections,
             "all_pages": PAGES,
             "csrf_token": get_csrf_token(request),
-        },
-    )
-
-
-def render_static_template(request: Request, user: User, template_name: str, page_name: str):
-    templates = request.app.state.templates
-
-    return templates.TemplateResponse(
-        template_name,
-        {
-            "request": request,
-            "user": user,
-            "page_name": page_name,
-            "page_label": PAGES[page_name]["label"] if page_name in PAGES else page_name.replace("-", " ").title(),
-            "all_pages": PAGES,
-            "csrf_token": get_csrf_token(request),
+            "guidance": get_published_guidance(db, page_name),
+            **context,
         },
     )
 
@@ -86,65 +68,121 @@ def root_redirect(request: Request):
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "index.html", "dashboard")
+    completed = completed_modules(db, user.id)
+    next_key = next((key for key in MODULE_KEYS if key not in completed), None)
+    return render_portal_page(
+        request, user, db, "dashboard",
+        completed_count=len(completed), module_count=len(MODULE_KEYS),
+        next_module=PUBLIC_MODULES[next_key]["title"] if next_key else None,
+    )
 
 
 @router.get("/training-flow", response_class=HTMLResponse)
 def training_flow(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "training-flow.html", "training-flow")
+    return render_portal_page(
+        request, user, db, "training-flow",
+        completed=completed_modules(db, user.id), modules=PUBLIC_MODULES,
+    )
+
+
+@router.post("/api/training/{module_key}/quiz")
+def submit_training_quiz(
+    module_key: str,
+    submission: TrainingQuizSubmission,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    enforce_csrf(request, submission.csrf_token)
+    module = QUIZZES.get(module_key)
+    if module is None:
+        return JSONResponse(status_code=404, content={"detail": "Training module not found."})
+
+    completed = completed_modules(db, user.id)
+    index = MODULE_KEYS.index(module_key)
+    if index and module_key not in completed and MODULE_KEYS[index - 1] not in completed:
+        return JSONResponse(status_code=409, content={"detail": "Complete the previous module first."})
+
+    questions = module["questions"]
+    if len(submission.answers) != len(questions) or any(
+        not 0 <= answer < len(question["options"])
+        for answer, question in zip(submission.answers, questions)
+    ):
+        return JSONResponse(status_code=422, content={"detail": "Choose an answer for every question."})
+
+    incorrect = [
+        index for index, (answer, question) in enumerate(zip(submission.answers, questions), start=1)
+        if answer != question["answer"]
+    ]
+    if not incorrect:
+        record_completion(db, user.id, module_key)
+        completed = completed_modules(db, user.id)
+    return {
+        "incorrect": incorrect,
+        "score": round(100 * (len(questions) - len(incorrect)) / len(questions)),
+        "completed": completed,
+    }
 
 
 @router.get("/office-overview", response_class=HTMLResponse)
 def office_overview(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "office-overview.html", "office-overview")
+    return render_portal_page(request, user, db, "office-overview")
 
 
 @router.get("/systems", response_class=HTMLResponse)
 def systems(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "systems.html", "systems")
+    return render_portal_page(request, user, db, "systems")
 
 
 @router.get("/responsibilities", response_class=HTMLResponse)
 def responsibilities(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "responsibilities.html", "responsibilities")
+    return render_portal_page(request, user, db, "responsibilities")
 
 
 @router.get("/case-handling", response_class=HTMLResponse)
 def case_handling(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "case-handling.html", "case-handling")
+    return render_portal_page(request, user, db, "case-handling")
 
 
 @router.get("/sanctions", response_class=HTMLResponse)
 def sanctions(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "sanctions.html", "sanctions")
+    return render_portal_page(request, user, db, "sanctions")
 
 
 @router.get("/overdue-sanctions", response_class=HTMLResponse)
 def overdue_sanctions_page(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "overdue-sanctions.html", "overdue-sanctions")
+    return render_portal_page(request, user, db, "overdue-sanctions")
 
 
 @router.post("/api/overdue-sanctions/process")
@@ -195,6 +233,7 @@ async def process_overdue_sanctions(
     _generated_downloads[file_id] = {
         "path": temp_path,
         "filename": out_name,
+        "user_id": user.id,
         "expires_at": datetime.utcnow() + _DOWNLOAD_TTL,
     }
 
@@ -217,11 +256,11 @@ def download_overdue_sanctions_file(
 ):
     _cleanup_expired_downloads()
     file_info = _generated_downloads.get(file_id)
-    if not file_info:
+    if not file_info or file_info["user_id"] != user.id:
         return JSONResponse(status_code=404, content={"detail": "Download file not found or expired. Please process the report again."})
 
     path = file_info.get("path")
-    filename = file_info.get("filename", "overdue-sanctions-cleaned.xlsx")
+    filename = file_info["filename"]
     if not isinstance(path, str) or not os.path.exists(path):
         _generated_downloads.pop(file_id, None)
         return JSONResponse(status_code=404, content={"detail": "Download file not found or expired. Please process the report again."})
@@ -240,17 +279,19 @@ def download_overdue_sanctions_file(
 @router.get("/parent-letters", response_class=HTMLResponse)
 def parent_letters(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "parent-letters.html", "parent-letters")
+    return render_portal_page(request, user, db, "parent-letters")
 
 
 @router.get("/hearing", response_class=HTMLResponse)
 def hearing_page(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "hearing.html", "hearing")
+    return render_portal_page(request, user, db, "hearing")
 
 
 
@@ -258,17 +299,19 @@ def hearing_page(
 @router.get("/about", response_class=HTMLResponse)
 def about_page(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "about.html", "about")
+    return render_portal_page(request, user, db, "about")
 
 
 @router.get("/ai-chat", response_class=HTMLResponse)
 def ai_chat_page(
     request: Request,
+    db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_static_template(request, user, "ai-chat.html", "ai-chat")
+    return render_portal_page(request, user, db, "ai-chat", source_links=SOURCE_LINKS)
 
 
 @router.post("/api/ai-chat", response_class=JSONResponse)
@@ -287,16 +330,3 @@ def ai_chat(
             status_code=500,
             content={"detail": "AI Chat encountered an unexpected error. Please contact Student Conduct staff if this continues."},
         )
-
-
-# Keep this only for pages that are still driven by database content + page.html
-for route_name in []:
-
-    @router.get(f"/{route_name}", name=f"view_{route_name}")
-    def _view_page(
-        request: Request,
-        db: Session = Depends(get_db),
-        user: User = Depends(get_current_user),
-        page_name: str = route_name,
-    ):
-        return render_dynamic_page(request, page_name, db, user)

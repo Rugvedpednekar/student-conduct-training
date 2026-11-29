@@ -435,6 +435,12 @@
       backdrop-filter: blur(8px);
     }
 
+    .chat-composer-label {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-weight: 700;
+    }
+
     .chat-input-shell {
       display: flex;
       gap: 0.8rem;
@@ -624,10 +630,11 @@
         </div>
 
         <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
-        <div id="chat-error" class="notice notice-danger chat-error" hidden></div>
+        <div id="chat-error" class="notice notice-danger chat-error" role="alert" hidden></div>
       </div>
 
       <form id="chat-form" class="chat-composer">
+        <label class="chat-composer-label" for="chat-input">Your question</label>
         <div class="chat-input-shell">
           <textarea
             id="chat-input"
@@ -663,6 +670,7 @@
     const clearBtn = document.getElementById('clear-chat-btn');
     const chipsContainer = document.getElementById('prompt-chips');
     const history = [];
+    const sourceLinks = {{ source_links|tojson }};
     let typingRow = null;
 
     function autoResizeTextarea() {
@@ -679,12 +687,12 @@
 
     function showError(message) {
       errorEl.hidden = false;
-      errorEl.innerHTML = `<strong>Chat Error</strong><p>${message}</p>`;
+      errorEl.textContent = message;
     }
 
     function clearError() {
       errorEl.hidden = true;
-      errorEl.innerHTML = '';
+      errorEl.textContent = '';
     }
 
     function scrollToBottom() {
@@ -718,7 +726,9 @@
         sourcesWrap.className = 'chat-sources';
 
         sources.forEach((source) => {
-          const tag = document.createElement('span');
+          const url = Object.hasOwn(sourceLinks, source) ? sourceLinks[source] : null;
+          const tag = document.createElement(url ? 'a' : 'span');
+          if (url) tag.href = url;
           tag.className = 'chat-source-tag';
           tag.textContent = source;
           sourcesWrap.appendChild(tag);
@@ -738,6 +748,7 @@
       const row = createMessageRow(role, content, sources);
       messagesEl.appendChild(row);
       scrollToBottom();
+      return row;
     }
 
     function showTyping() {
@@ -790,8 +801,7 @@
 
     async function sendMessage(text) {
       clearError();
-      addMessage('user', text);
-      history.push({ role: 'user', content: text });
+      const pendingMessage = addMessage('user', text);
       setLoading(true);
       showTyping();
 
@@ -799,9 +809,10 @@
         const response = await fetch('/api/ai-chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, history }),
+          body: JSON.stringify({ message: text, history: history.slice(-10) }),
         });
 
+        if (response.redirected) throw new Error('Your session has expired. Sign in again to send your question.');
         const payload = await parseApiResponse(response);
 
         if (!response.ok) {
@@ -812,9 +823,12 @@
 
         const answer = payload.answer || 'No response returned.';
         addMessage('assistant', answer, payload.sources || []);
-        history.push({ role: 'assistant', content: answer });
+        history.push({ role: 'user', content: text }, { role: 'assistant', content: answer });
       } catch (error) {
         hideTyping();
+        pendingMessage.remove();
+        if (!messagesEl.childElementCount) emptyEl.style.display = '';
+        input.value = text;
         showError(error.message || 'Unable to get a response right now.');
       } finally {
         setLoading(false);
