@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script src="/static/js/theme.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_label if page_label else "GA Training Portal" }}</title>
@@ -68,6 +69,7 @@
         </div>
 
         <div class="topbar-right">
+          <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" hidden>Dark mode</button>
           <form action="/logout" method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
             <button class="btn-light" type="submit">Logout</button>
