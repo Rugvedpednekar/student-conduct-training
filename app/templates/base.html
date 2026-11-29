@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <script src="/static/js/theme.js"></script>
+  <script src="/static/js/theme.js?v=20261129-mobile3"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{ page_label if page_label else "GA Training Portal" }}</title>
@@ -13,8 +13,8 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="/static/css/styles.css" />
-  <link rel="stylesheet" href="/static/css/portal.css" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=20261129-mobile3" />
+  <link rel="stylesheet" href="/static/css/portal.css?v=20261129-mobile3" />
 </head>
 <body>
   <a class="portal-skip" href="#page-content">Skip to content</a>
@@ -55,12 +55,12 @@
     <section class="main-panel">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button>
+          <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
           <div>
             <h2 id="page-title">{{ page_label if page_label else "GA Training Portal" }}</h2>
             <p id="page-subtitle">
               {% if user %}
-                Signed in as {{ user.username }} ({{ user.role.name|upper }})
+                {{ user.username }} · {{ user.role.name|capitalize }}
               {% else %}
                 Student Conduct internal operations portal
               {% endif %}
@@ -92,13 +92,18 @@
         {% endif %}
       </main>
 
+      <nav class="mobile-tabbar" aria-label="Quick navigation">
+        {% for slug, label, symbol in [('dashboard','Home','⌂'),('training-flow','Training','▤'),('overdue-sanctions','Reports','▥'),('ai-chat','AI Chat','✦')] %}
+          <a href="/{{ slug }}" {% if page_name == slug %}aria-current="page"{% endif %}><span aria-hidden="true">{{ symbol }}</span>{{ label }}</a>
+        {% endfor %}
+      </nav>
       <footer class="shell-footer">
         <span>© 2026 Office of Student Conduct</span>
       </footer>
     </section>
   </div>
 
-  <script src="/static/js/portal-nav.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/portal-nav.js?v=20261129-mobile3"></script>
+  <script src="/static/js/app.js?v=20261129-mobile3"></script>
 </body>
 </html>

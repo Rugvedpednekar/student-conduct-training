@@ -3,14 +3,16 @@
 {% block content %}
 <section class="dashboard-page">
   <header class="dashboard-hero">
-    <div class="dashboard-hero-main">
-      <h1 class="dashboard-title">Student Conduct <span>Portal</span></h1>
+    <div class="dashboard-hero-main dashboard-welcome">
+      <span class="welcome-eyebrow">OFFICE OF STUDENT CONDUCT</span>
+      <h1 class="dashboard-title">Your conduct <span>workspace</span></h1>
       <p class="dashboard-description">Training and daily workflows for Graduate Assistants.</p>
     </div>
   </header>
 
   <section class="portal-task-grid" aria-label="Primary tasks">
     <article class="card portal-task">
+      <span class="task-icon" aria-hidden="true">▤</span>
       <h2>Training</h2>
       <p>{{ completed_count }} of {{ module_count }} modules completed</p>
       <progress value="{{ completed_count }}" max="{{ module_count }}" aria-label="Training progress"></progress>
@@ -21,9 +23,10 @@
     </article>
 
     <article class="card portal-task">
+      <span class="task-icon" aria-hidden="true">▥</span>
       <h2>Overdue Sanctions</h2>
       <p>Filter a Maxient export by deadline, preview the matching rows, and download the cleaned workbook.</p>
-      <a href="/overdue-sanctions#process-report" class="portal-primary">Run an Overdue Sanctions Report</a>
+      <a href="/overdue-sanctions#process-report" class="portal-primary">Run report <span aria-hidden="true">→</span></a>
     </article>
   </section>
 
@@ -34,6 +37,7 @@
 
     <div class="dashboard-functions-grid">
       <a href="/office-overview" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">◎</span>
         <div>
           <h4>Office Overview</h4>
           <p>Understand the mission, structure, and key collaborators within Student Conduct.</p>
@@ -41,6 +45,7 @@
       </a>
 
       <a href="/systems" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">▦</span>
         <div>
           <h4>Systems</h4>
           <p>Learn how Maxient, Outlook, and 3rd Millennium support daily office work.</p>
@@ -48,6 +53,7 @@
       </a>
 
       <a href="/responsibilities" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">✓</span>
         <div>
           <h4>Responsibilities</h4>
           <p>Review daily routines, weekly tasks, and expectations for consistent workflow support.</p>
@@ -55,6 +61,7 @@
       </a>
 
       <a href="/case-handling" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">▣</span>
         <div>
           <h4>Case Handling</h4>
           <p>Follow the case lifecycle from intake through hearing preparation, documentation, and closure.</p>
@@ -62,6 +69,7 @@
       </a>
 
       <a href="/parent-letters" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">✉</span>
         <div>
           <h4>Parent Letters</h4>
           <p>Learn the workflow for address verification, drafting, review, and parent communication.</p>
@@ -69,6 +77,7 @@
       </a>
 
       <a href="/hearing" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">◷</span>
         <div>
           <h4>Hearing</h4>
           <p>Review step-by-step pre-hearing preparation, verification, and confidentiality expectations.</p>
@@ -76,6 +85,7 @@
       </a>
 
       <a href="/sanctions" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">⚑</span>
         <div>
           <h4>Sanctions</h4>
           <p>Review minimum sanctioning guidelines, completion tracking, and hold-related workflow rules.</p>
@@ -83,6 +93,7 @@
       </a>
 
       <a href="/ai-chat" class="function-tile">
+        <span class="reference-icon" aria-hidden="true">✦</span>
         <div>
           <h4>AI Chat</h4>
           <p>Ask grounded questions using training pages and Student Handbook guidance.</p>
