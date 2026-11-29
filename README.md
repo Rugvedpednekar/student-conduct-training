@@ -30,11 +30,8 @@ Create `.env` locally:
 SECRET_KEY=generate-a-unique-random-key-with-at-least-32-characters
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ga_training
 SECURE_COOKIES=false
-NOVA_API_KEY=
-NOVA_BASE_URL=https://api.nova.amazon.com/v1
-NOVA_MODEL=amazon.nova-lite-v1:0
-HANDBOOK_PATH=app/data/student_handbook.txt
-TRAINING_CONTENT_PATH=app/templates
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-flash-latest
 ```
 
 > On Render, follow [DEPLOYMENT.md](DEPLOYMENT.md) and set the Neon PostgreSQL `DATABASE_URL`. For other hosts, provide a strong `SECRET_KEY`, database URL, and secure-cookie configuration.
@@ -58,15 +55,11 @@ TRAINING_CONTENT_PATH=app/templates
    ```
 5. Open `http://127.0.0.1:8000`.
 
-## AI Chat Grounding Notes
-- The AI chat page is available at `/ai-chat`.
-- Backend endpoint is `/api/ai-chat` (authenticated session required).
-- Chat authentication is API key based and uses `Authorization: Bearer <NOVA_API_KEY>`.
-- Knowledge grounding loads:
-  - training page HTML from `TRAINING_CONTENT_PATH` (defaults to `app/templates`)
-  - handbook text from `HANDBOOK_PATH` (supports `.txt`, `.md`, `.pdf` with `pypdf`)
-- Responses include source labels such as `Training: Hearing` and `Student Handbook`.
-- The assistant is informational only and does not make official conduct decisions.
+## Gemini handbook assistant
+
+- Set `GEMINI_API_KEY` in the server environment to enable AI answers at `/ai-chat`. The default model is `gemini-flash-latest`, with an optional `GEMINI_MODEL` override.
+- Gemini receives a standard handbook question and a matching excerpt from the bundled public 2025–26 edition. Staff workflow links are handled locally. Typed text, chat history, internal guides, and report data stay out of the Gemini request.
+- The linked University handbook is the reference for current policies and deadlines.
 
 ## First-run accounts
 

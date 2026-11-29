@@ -14,8 +14,7 @@ from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import User
 from app.schemas import ChatRequest, TrainingQuizSubmission
-from app.services.knowledge_base import SOURCE_LINKS
-from app.services.nova_chat import NovaChatService
+from app.services.gemini_chat import EXAMPLE_QUESTIONS, HANDBOOK_LINK, HANDBOOK_SOURCE, answer_handbook_question
 from app.services.overdue_sanctions import OverdueSanctionsError, process_overdue_sanctions_workbook
 from app.services.training import MODULE_KEYS, PUBLIC_MODULES, QUIZZES, completed_modules, record_completion
 
@@ -311,7 +310,15 @@ def ai_chat_page(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return render_portal_page(request, user, db, "ai-chat", source_links=SOURCE_LINKS)
+    return render_portal_page(
+        request, user, db, "ai-chat",
+        example_questions=EXAMPLE_QUESTIONS, handbook_link=HANDBOOK_LINK,
+        source_links={
+            HANDBOOK_SOURCE: HANDBOOK_LINK,
+            "Case Handling": "/case-handling",
+            "Overdue Sanctions": "/overdue-sanctions",
+        },
+    )
 
 
 @router.post("/api/ai-chat", response_class=JSONResponse)
@@ -319,9 +326,8 @@ def ai_chat(
     payload: ChatRequest,
     user: User = Depends(get_current_user),
 ):
-    service = NovaChatService()
     try:
-        answer, sources = service.ask(payload.message, [message.model_dump() for message in payload.history])
+        answer, sources = answer_handbook_question(payload.message)
         return {"answer": answer, "sources": sources}
     except HTTPException as exc:
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})

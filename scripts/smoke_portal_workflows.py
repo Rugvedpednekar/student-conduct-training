@@ -1,5 +1,6 @@
 """Run with python -m scripts.smoke_portal_workflows against isolated synthetic data."""
 
+import json
 import os
 import re
 from datetime import date
@@ -7,6 +8,7 @@ from io import BytesIO
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import httpx
 from fastapi.testclient import TestClient
 from openpyxl import Workbook, load_workbook
 
@@ -79,6 +81,8 @@ def verify() -> None:
         assert "Review Test &lt;Note&gt;" in published and "Synthetic guidance" in published
         assert admin.get("/admin/content/escalation").status_code == 404
 
+        verify_gemini_chat(staff)
+
         overdue = staff.get("/overdue-sanctions").text
         assert overdue.index('id="process-report"') < overdue.index('id="export-instructions"')
         workbook = Workbook()
@@ -104,6 +108,72 @@ def verify() -> None:
             assert output["Overdue Sanctions"].max_row == 1 + expected
 
 
+def verify_gemini_chat(staff: TestClient) -> None:
+    from app.services.gemini_chat import EXAMPLE_QUESTIONS, HANDBOOK_SOURCE
+
+    route = "/api/ai-chat"
+    assert all(question in staff.get("/ai-chat").text for question in EXAMPLE_QUESTIONS)
+    prompt = "How do hearings work? Synthetic user detail"
+    with patch("app.services.gemini_chat.httpx.Client", side_effect=AssertionError("Unexpected Google request")):
+        assert staff.post(route, json={"message": prompt}).status_code == 503
+        result = staff.post(route, json={"message": "How do I use Maxient?"}).json()
+        assert result["sources"] == ["Overdue Sanctions"]
+        assert staff.post(route, json={"message": "unrelated"}).json()["sources"] == [HANDBOOK_SOURCE]
+
+    original_client = httpx.Client
+
+    def mock_gemini(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert str(request.url) == (
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
+        )
+        assert request.headers["x-goog-api-key"] == "synthetic-gemini-key"
+        assert "synthetic-gemini-key" not in str(request.url)
+        assert b"Synthetic user detail" not in request.content
+        assert b"Synthetic history detail" not in request.content
+        parsed = json.loads(request.content)
+        text = parsed["contents"][0]["parts"][0]["text"]
+        assert "How do students prepare for a conduct hearing?" in text
+        assert "Notification of Complaint" in text
+        assert "systemInstruction" in parsed
+        return httpx.Response(200, json={
+            "candidates": [{
+                "finishReason": "STOP",
+                "content": {"parts": [{"text": "Private reasoning", "thought": True}, {"text": "Check your notice."},
+                                      {"text": "See the handbook."}]},
+            }],
+        })
+
+    with patch.dict(os.environ, {"GEMINI_API_KEY": "synthetic-gemini-key"}):
+        from app.config import Settings
+
+        with patch("app.services.gemini_chat.settings", Settings()):
+            transport = httpx.MockTransport(mock_gemini)
+            with patch("app.services.gemini_chat.httpx.Client", lambda **kwargs: original_client(transport=transport, **kwargs)):
+                result = staff.post(route, json={
+                    "message": prompt,
+                    "history": [{"role": "user", "content": "Synthetic history detail"}],
+                })
+                assert result.json() == {"answer": "Check your notice.\nSee the handbook.", "sources": [HANDBOOK_SOURCE]}
+
+            for upstream, expected in ((400, 503), (403, 503), (404, 503), (429, 429), (503, 502), (200, 502)):
+                def rejected(request: httpx.Request) -> httpx.Response:
+                    return httpx.Response(upstream, json={"error": {"message": "synthetic upstream detail"}})
+
+                transport = httpx.MockTransport(rejected)
+                with patch("app.services.gemini_chat.httpx.Client", lambda **kwargs: original_client(transport=transport, **kwargs)):
+                    result = staff.post(route, json={"message": prompt})
+                    assert result.status_code == expected
+                    assert "synthetic upstream detail" not in result.text
+
+            def timeout(request: httpx.Request) -> httpx.Response:
+                raise httpx.ReadTimeout("synthetic timeout", request=request)
+
+            transport = httpx.MockTransport(timeout)
+            with patch("app.services.gemini_chat.httpx.Client", lambda **kwargs: original_client(transport=transport, **kwargs)):
+                assert staff.post(route, json={"message": prompt}).status_code == 504
+
+
 if __name__ == "__main__":
     with TemporaryDirectory() as temp:
         with patch.dict(
@@ -116,6 +186,8 @@ if __name__ == "__main__":
                 "INITIAL_ADMIN_PASSWORD": "synthetic-test-passphrase",
                 "INITIAL_USER_USERNAME": "test_staff",
                 "INITIAL_USER_PASSWORD": "synthetic-test-passphrase",
+                "GEMINI_API_KEY": "",
+                "GEMINI_MODEL": "gemini-flash-latest",
             },
         ), patch("tempfile.tempdir", temp):
             verify()
